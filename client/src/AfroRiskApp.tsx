@@ -168,6 +168,55 @@ const AfroRiskApp = () => {
   const [selectedSector, setSelectedSector] = useState('all');
   const [userType] = useState('investor'); // Can be 'investor', 'developer', 'analyst'
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  
+  // Interactive analytics state
+  const [selectedMetric, setSelectedMetric] = useState('energy');
+  const [timeRange, setTimeRange] = useState('1Y');
+  const [comparisonMode, setComparisonMode] = useState(false);
+  const [selectedCountries, setSelectedCountries] = useState(['ghana', 'kenya', 'nigeria']);
+  const [alertsEnabled, setAlertsEnabled] = useState(true);
+  const [dataRefreshRate, setDataRefreshRate] = useState(300); // seconds
+  
+  // Real-time data simulation
+  const [lastDataUpdate, setLastDataUpdate] = useState(new Date());
+  const [isDataLoading, setIsDataLoading] = useState(false);
+  
+  // Interactive functions
+  const refreshAnalytics = async () => {
+    setIsDataLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API call
+    setLastDataUpdate(new Date());
+    setIsDataLoading(false);
+  };
+  
+  const toggleCountryComparison = (country: string) => {
+    setSelectedCountries(prev => 
+      prev.includes(country) 
+        ? prev.filter(c => c !== country)
+        : [...prev, country]
+    );
+  };
+  
+  const exportAnalytics = (format: 'excel' | 'pdf' | 'csv') => {
+    console.log(`Exporting analytics data in ${format} format...`);
+    // Implement actual export functionality
+  };
+  
+  const createAlert = (metric: string, threshold: number, operator: 'above' | 'below') => {
+    console.log(`Creating alert: ${metric} ${operator} ${threshold}`);
+    // Implement alert creation
+  };
+  
+  // Auto-refresh data
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (activeView === 'analytics' && alertsEnabled) {
+        refreshAnalytics();
+      }
+    }, dataRefreshRate * 1000);
+    
+    return () => clearInterval(interval);
+  }, [activeView, alertsEnabled, dataRefreshRate]);
 
   const views = [
     { id: 'dashboard', name: 'Dashboard', icon: BarChart3 },
@@ -809,12 +858,245 @@ const AfroRiskApp = () => {
                 </div>
               </div>
 
-              {/* Enhanced Currency Hedging Marketplace */}
+              {/* Interactive Data Visualization */}
               <div className="bg-white rounded-xl shadow-lg p-6">
                 <h4 className="font-bold text-gray-800 mb-4 flex items-center">
-                  <CreditCard className="mr-2 text-purple-600" size={20} />
-                  Advanced Currency Hedging Marketplace
+                  <LineChart className="mr-2 text-blue-600" size={20} />
+                  Interactive Market Trends Visualization
                 </h4>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h5 className="font-semibold text-gray-800">Sector Performance Trends</h5>
+                      <div className="flex space-x-2">
+                        <button 
+                          onClick={() => setSelectedMetric('gdp')}
+                          className={`px-3 py-1 rounded text-xs font-medium ${
+                            selectedMetric === 'gdp' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'
+                          }`}
+                        >
+                          GDP Growth
+                        </button>
+                        <button 
+                          onClick={() => setSelectedMetric('fdi')}
+                          className={`px-3 py-1 rounded text-xs font-medium ${
+                            selectedMetric === 'fdi' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'
+                          }`}
+                        >
+                          FDI Flow
+                        </button>
+                        <button 
+                          onClick={() => setSelectedMetric('risk')}
+                          className={`px-3 py-1 rounded text-xs font-medium ${
+                            selectedMetric === 'risk' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'
+                          }`}
+                        >
+                          Risk Index
+                        </button>
+                      </div>
+                    </div>
+                    
+                    {/* Simulated Chart Area */}
+                    <div className="bg-gray-50 rounded-lg p-4 h-64 flex items-center justify-center">
+                      <div className="text-center">
+                        <LineChart size={48} className="text-gray-400 mx-auto mb-2" />
+                        <p className="text-gray-600 font-medium">
+                          {selectedMetric.toUpperCase()} Trend Chart ({timeRange})
+                        </p>
+                        <p className="text-sm text-gray-500 mt-1">
+                          Showing {selectedCountries.length} selected countries
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <h5 className="font-semibold text-gray-800">Real-time Market Alerts</h5>
+                    <div className="space-y-3">
+                      {[
+                        { type: 'currency', message: 'USD/NGN volatility increased by 15%', severity: 'high', time: '2 min ago' },
+                        { type: 'policy', message: 'Ghana announces new investment incentives', severity: 'medium', time: '15 min ago' },
+                        { type: 'risk', message: 'Kenya political risk score improved', severity: 'low', time: '1 hour ago' }
+                      ].map((alert, index) => (
+                        <div key={index} className={`p-3 rounded-lg border-l-4 ${
+                          alert.severity === 'high' ? 'bg-red-50 border-red-500' :
+                          alert.severity === 'medium' ? 'bg-yellow-50 border-yellow-500' :
+                          'bg-green-50 border-green-500'
+                        }`}>
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <p className="text-sm font-medium text-gray-800 capitalize">
+                                {alert.type} Alert
+                              </p>
+                              <p className="text-sm text-gray-600 mt-1">{alert.message}</p>
+                            </div>
+                            <span className="text-xs text-gray-500">{alert.time}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    {/* Alert Creation */}
+                    <div className="border-t pt-4">
+                      <h6 className="font-medium text-gray-800 mb-3">Create Custom Alert</h6>
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-2 gap-3">
+                          <select className="px-3 py-2 border border-gray-300 rounded text-sm">
+                            <option>GDP Growth Rate</option>
+                            <option>Currency Exchange Rate</option>
+                            <option>Political Risk Score</option>
+                            <option>FDI Inflow</option>
+                          </select>
+                          <select className="px-3 py-2 border border-gray-300 rounded text-sm">
+                            <option>Above</option>
+                            <option>Below</option>
+                            <option>Changes by</option>
+                          </select>
+                        </div>
+                        <div className="flex space-x-2">
+                          <input 
+                            type="number" 
+                            placeholder="Threshold value"
+                            className="flex-1 px-3 py-2 border border-gray-300 rounded text-sm"
+                          />
+                          <button 
+                            onClick={() => createAlert('gdp', 5, 'above')}
+                            className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
+                          >
+                            Create Alert
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Advanced Filtering and Search */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h4 className="font-bold text-gray-800 mb-4 flex items-center">
+                  <Filter className="mr-2 text-green-600" size={20} />
+                  Advanced Data Filtering & Search
+                </h4>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="space-y-4">
+                    <h5 className="font-semibold text-gray-800">Geographic Filters</h5>
+                    <div className="space-y-2">
+                      {['East Africa', 'West Africa', 'North Africa', 'Southern Africa', 'Central Africa'].map((region) => (
+                        <label key={region} className="flex items-center">
+                          <input type="checkbox" className="mr-2" defaultChecked />
+                          <span className="text-sm text-gray-700">{region}</span>
+                        </label>
+                      ))}
+                    </div>
+                    
+                    <div className="border-t pt-4">
+                      <h6 className="font-medium text-gray-700 mb-2">Economic Indicators</h6>
+                      <div className="space-y-2">
+                        <div>
+                          <label className="text-xs text-gray-600">GDP Growth Range</label>
+                          <input type="range" min="0" max="10" className="w-full" />
+                        </div>
+                        <div>
+                          <label className="text-xs text-gray-600">Inflation Rate</label>
+                          <input type="range" min="0" max="50" className="w-full" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <h5 className="font-semibold text-gray-800">Sector Analysis</h5>
+                    <div className="space-y-3">
+                      {[
+                        { sector: 'Energy', value: 8.4, change: '+0.7' },
+                        { sector: 'Agriculture', value: 7.8, change: '+0.3' },
+                        { sector: 'Infrastructure', value: 7.2, change: '+0.5' },
+                        { sector: 'Technology', value: 8.9, change: '+1.2' }
+                      ].map((item) => (
+                        <div key={item.sector} className="flex items-center justify-between p-2 hover:bg-gray-50 rounded cursor-pointer">
+                          <div className="flex items-center">
+                            <input type="checkbox" className="mr-3" />
+                            <span className="text-sm font-medium text-gray-800">{item.sector}</span>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm font-bold text-gray-800">{item.value}</div>
+                            <div className="text-xs text-green-600">{item.change}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    <button className="w-full bg-gray-100 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-200 transition-colors">
+                      Apply Sector Filters
+                    </button>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <h5 className="font-semibold text-gray-800">Data Export Options</h5>
+                    <div className="space-y-3">
+                      <div className="border border-gray-200 rounded-lg p-3">
+                        <h6 className="font-medium text-gray-800 mb-2">Custom Dataset Export</h6>
+                        <div className="space-y-2">
+                          <label className="flex items-center text-sm">
+                            <input type="checkbox" className="mr-2" />
+                            Include Historical Data (5 years)
+                          </label>
+                          <label className="flex items-center text-sm">
+                            <input type="checkbox" className="mr-2" />
+                            Add Comparative Analysis
+                          </label>
+                          <label className="flex items-center text-sm">
+                            <input type="checkbox" className="mr-2" />
+                            Include Risk Metrics
+                          </label>
+                        </div>
+                        <button 
+                          onClick={() => exportAnalytics('excel')}
+                          className="w-full bg-blue-600 text-white py-2 rounded-lg text-sm mt-3 hover:bg-blue-700"
+                        >
+                          Export Custom Dataset
+                        </button>
+                      </div>
+                      
+                      <div className="border border-gray-200 rounded-lg p-3">
+                        <h6 className="font-medium text-gray-800 mb-2">Scheduled Reports</h6>
+                        <select className="w-full px-3 py-2 border border-gray-300 rounded text-sm mb-2">
+                          <option>Daily Summary</option>
+                          <option>Weekly Analysis</option>
+                          <option>Monthly Deep Dive</option>
+                        </select>
+                        <button className="w-full bg-purple-600 text-white py-2 rounded-lg text-sm hover:bg-purple-700">
+                          Schedule Report
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Enhanced Currency Hedging Marketplace */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <div className="flex justify-between items-center mb-4">
+                  <h4 className="font-bold text-gray-800 flex items-center">
+                    <CreditCard className="mr-2 text-purple-600" size={20} />
+                    Interactive Currency Hedging Marketplace
+                  </h4>
+                  <div className="flex items-center space-x-3">
+                    <label className="flex items-center text-sm">
+                      <input 
+                        type="checkbox" 
+                        checked={alertsEnabled}
+                        onChange={(e) => setAlertsEnabled(e.target.checked)}
+                        className="mr-2" 
+                      />
+                      Real-time Alerts
+                    </label>
+                    <button className="bg-purple-100 text-purple-700 px-3 py-1 rounded text-sm hover:bg-purple-200">
+                      View All Rates
+                    </button>
+                  </div>
+                </div>
                 <div className="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div className="bg-purple-50 rounded-lg p-4">
                     <div className="text-2xl font-bold text-purple-800">54</div>
@@ -836,36 +1118,150 @@ const AfroRiskApp = () => {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {[
-                    { pair: 'USD/NGN', rate: '₦1,650', hedgeCost: '2.1%', provider: 'Standard Bank', volatility: 'High', volume: '$450M', maturity: '6M' },
-                    { pair: 'EUR/GHS', rate: '₵17.8', hedgeCost: '1.8%', provider: 'Ecobank', volatility: 'Medium', volume: '$230M', maturity: '12M' },
-                    { pair: 'USD/KES', rate: 'KSh 155', hedgeCost: '1.5%', provider: 'Equity Bank', volatility: 'Medium', volume: '$380M', maturity: '9M' },
-                    { pair: 'USD/ZAR', rate: 'R18.9', hedgeCost: '1.2%', provider: 'FirstRand', volatility: 'Low', volume: '$520M', maturity: '18M' },
-                    { pair: 'EUR/EGP', rate: '£E54.2', hedgeCost: '2.8%', provider: 'NBE', volatility: 'High', volume: '$180M', maturity: '3M' },
-                    { pair: 'USD/RWF', rate: 'RF1,320', hedgeCost: '0.8%', provider: 'BNR', volatility: 'Low', volume: '$95M', maturity: '24M' }
+                    { pair: 'USD/NGN', rate: '₦1,650', hedgeCost: '2.1%', provider: 'Standard Bank', volatility: 'High', volume: '$450M', maturity: '6M', change: '+2.3%', trend: 'up' },
+                    { pair: 'EUR/GHS', rate: '₵17.8', hedgeCost: '1.8%', provider: 'Ecobank', volatility: 'Medium', volume: '$230M', maturity: '12M', change: '-0.8%', trend: 'down' },
+                    { pair: 'USD/KES', rate: 'KSh 155', hedgeCost: '1.5%', provider: 'Equity Bank', volatility: 'Medium', volume: '$380M', maturity: '9M', change: '+0.5%', trend: 'up' },
+                    { pair: 'USD/ZAR', rate: 'R18.9', hedgeCost: '1.2%', provider: 'FirstRand', volatility: 'Low', volume: '$520M', maturity: '18M', change: '-1.2%', trend: 'down' },
+                    { pair: 'EUR/EGP', rate: '£E54.2', hedgeCost: '2.8%', provider: 'NBE', volatility: 'High', volume: '$180M', maturity: '3M', change: '+4.1%', trend: 'up' },
+                    { pair: 'USD/RWF', rate: 'RF1,320', hedgeCost: '0.8%', provider: 'BNR', volatility: 'Low', volume: '$95M', maturity: '24M', change: '+0.1%', trend: 'stable' }
                   ].map((hedge) => (
-                    <div key={hedge.pair} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div key={hedge.pair} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow relative">
                       <div className="flex justify-between items-center mb-3">
                         <div className="font-bold text-gray-800">{hedge.pair}</div>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          hedge.volatility === 'High' ? 'bg-red-100 text-red-800' :
-                          hedge.volatility === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
-                          'bg-green-100 text-green-800'
+                        <div className="flex items-center space-x-2">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            hedge.volatility === 'High' ? 'bg-red-100 text-red-800' :
+                            hedge.volatility === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-green-100 text-green-800'
+                          }`}>
+                            {hedge.volatility}
+                          </span>
+                          {alertsEnabled && (
+                            <button className="text-gray-400 hover:text-blue-600">
+                              <Bell size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="text-xl font-bold text-blue-600">{hedge.rate}</div>
+                        <div className={`text-sm font-medium ${
+                          hedge.trend === 'up' ? 'text-green-600' : 
+                          hedge.trend === 'down' ? 'text-red-600' : 'text-gray-600'
                         }`}>
-                          {hedge.volatility}
-                        </span>
+                          {hedge.change}
+                        </div>
                       </div>
-                      <div className="text-xl font-bold text-blue-600 mb-2">{hedge.rate}</div>
                       <div className="space-y-1 text-sm text-gray-600 mb-3">
-                        <div>Hedge Cost: <span className="font-medium">{hedge.hedgeCost}</span></div>
-                        <div>Volume: <span className="font-medium">{hedge.volume}</span></div>
-                        <div>Maturity: <span className="font-medium">{hedge.maturity}</span></div>
-                        <div>Provider: <span className="font-medium">{hedge.provider}</span></div>
+                        <div className="flex justify-between">
+                          <span>Hedge Cost:</span>
+                          <span className="font-medium">{hedge.hedgeCost}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Volume:</span>
+                          <span className="font-medium">{hedge.volume}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Maturity:</span>
+                          <span className="font-medium">{hedge.maturity}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Provider:</span>
+                          <span className="font-medium">{hedge.provider}</span>
+                        </div>
                       </div>
-                      <button className="w-full bg-purple-600 text-white py-2 rounded-lg text-sm hover:bg-purple-700 transition-colors">
-                        Get Quote
-                      </button>
+                      <div className="flex space-x-2">
+                        <button className="flex-1 bg-purple-600 text-white py-2 rounded-lg text-sm hover:bg-purple-700 transition-colors">
+                          Get Quote
+                        </button>
+                        <button className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+                          Watch
+                        </button>
+                      </div>
                     </div>
                   ))}
+                </div>
+                
+                {/* Advanced Hedging Tools */}
+                <div className="mt-6 border-t pt-6">
+                  <h5 className="font-semibold text-gray-800 mb-4">Advanced Hedging Calculator</h5>
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Investment Amount</label>
+                        <input 
+                          type="text" 
+                          placeholder="$1,000,000"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Currency Pair</label>
+                        <select className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                          <option value="USD/NGN">USD/NGN</option>
+                          <option value="EUR/GHS">EUR/GHS</option>
+                          <option value="USD/KES">USD/KES</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Hedge Duration</label>
+                        <select className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                          <option value="3M">3 Months</option>
+                          <option value="6M">6 Months</option>
+                          <option value="12M">12 Months</option>
+                          <option value="24M">24 Months</option>
+                        </select>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <div className="bg-gray-50 rounded-lg p-4">
+                        <h6 className="font-medium text-gray-800 mb-2">Hedging Cost Estimate</h6>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between">
+                            <span>Base Cost:</span>
+                            <span className="font-medium">$21,000</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Bank Spread:</span>
+                            <span className="font-medium">$5,500</span>
+                          </div>
+                          <div className="flex justify-between border-t pt-2 font-bold">
+                            <span>Total Cost:</span>
+                            <span>$26,500</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <button className="w-full bg-blue-600 text-white py-2 rounded-lg text-sm hover:bg-blue-700">
+                        Calculate Hedge
+                      </button>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <div className="bg-purple-50 rounded-lg p-4">
+                        <h6 className="font-medium text-gray-800 mb-2">Risk Protection</h6>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between">
+                            <span>Unhedged Risk:</span>
+                            <span className="text-red-600 font-medium">High</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>With Hedge:</span>
+                            <span className="text-green-600 font-medium">Protected</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Max Loss Reduction:</span>
+                            <span className="font-medium">85%</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <button className="w-full bg-green-600 text-white py-2 rounded-lg text-sm hover:bg-green-700">
+                        Execute Hedge
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
