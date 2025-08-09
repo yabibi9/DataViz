@@ -1,10 +1,21 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Database, BarChart3, TrendingUp, Globe, Coins, PieChart, CreditCard } from "lucide-react";
+import { Database, BarChart3, TrendingUp, Globe, Coins, PieChart, CreditCard, Download, Filter } from "lucide-react";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export default function Analytics() {
-  const { data: riskMetrics } = useQuery({
+  const [selectedTimeframe, setSelectedTimeframe] = useState("6M");
+  const [selectedRegion, setSelectedRegion] = useState("all");
+  
+  const { data: riskMetrics, isLoading: isLoadingRisk } = useQuery({
     queryKey: ["/api/risk-metrics"],
   });
+
+  const { data: projects, isLoading: isLoadingProjects } = useQuery({
+    queryKey: ["/api/projects"],
+  });
+
+  const isLoading = isLoadingRisk || isLoadingProjects;
 
   const sectorPerformance = [
     { sector: 'Renewable Energy', score: 8.4, trend: '+0.7', icon: '⚡' },
@@ -28,9 +39,59 @@ export default function Analytics() {
     { pair: 'USD/KES', rate: 'KSh 155', hedgeCost: '1.5%', provider: 'Equity Bank' }
   ];
 
+  if (isLoading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-center min-h-96">
+          <div className="text-center">
+            <LoadingSpinner size="lg" className="mx-auto mb-4" />
+            <div className="text-gray-600">Loading analytics data...</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="space-y-6">
+        {/* Analytics Header with Controls */}
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-800">Risk Analytics Dashboard</h1>
+              <p className="text-gray-600">Comprehensive analysis of African investment markets</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <select
+                value={selectedTimeframe}
+                onChange={(e) => setSelectedTimeframe(e.target.value)}
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="1M">1 Month</option>
+                <option value="3M">3 Months</option>
+                <option value="6M">6 Months</option>
+                <option value="1Y">1 Year</option>
+                <option value="2Y">2 Years</option>
+              </select>
+              <select
+                value={selectedRegion}
+                onChange={(e) => setSelectedRegion(e.target.value)}
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">All Regions</option>
+                <option value="west">West Africa</option>
+                <option value="east">East Africa</option>
+                <option value="southern">Southern Africa</option>
+                <option value="north">North Africa</option>
+              </select>
+              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                <Download size={16} className="mr-2" />
+                Export Report
+              </button>
+            </div>
+          </div>
+        </div>
         {/* Data Overview */}
         <div className="bg-white rounded-xl shadow-lg p-6">
           <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center">
@@ -135,13 +196,18 @@ export default function Analytics() {
 
         {/* Currency Hedging Marketplace */}
         <div className="bg-white rounded-xl shadow-lg p-6">
-          <h4 className="font-bold text-gray-800 mb-4 flex items-center">
-            <CreditCard className="mr-2 text-purple-600" size={20} />
-            Currency Hedging Marketplace
-          </h4>
+          <div className="flex justify-between items-center mb-4">
+            <h4 className="font-bold text-gray-800 flex items-center">
+              <CreditCard className="mr-2 text-purple-600" size={20} />
+              Currency Hedging Marketplace
+            </h4>
+            <button className="text-purple-600 hover:text-purple-800 text-sm font-medium">
+              View All Pairs →
+            </button>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {hedgingData.map((hedge) => (
-              <div key={hedge.pair} className="border border-gray-200 rounded-lg p-4">
+              <div key={hedge.pair} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                 <div className="flex justify-between items-center mb-3">
                   <div className="font-bold text-gray-800">{hedge.pair}</div>
                   <div className="text-sm text-gray-600">{hedge.provider}</div>
@@ -153,6 +219,79 @@ export default function Analytics() {
                 </button>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Market Insights */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h4 className="font-bold text-gray-800 mb-4">Market Trends</h4>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                <div className="flex items-center">
+                  <TrendingUp className="text-green-600 mr-3" size={20} />
+                  <div>
+                    <div className="font-medium text-gray-800">ESG Investment Growth</div>
+                    <div className="text-sm text-gray-600">Sustainable projects trending</div>
+                  </div>
+                </div>
+                <div className="text-green-600 font-bold">+34%</div>
+              </div>
+              
+              <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                <div className="flex items-center">
+                  <BarChart3 className="text-blue-600 mr-3" size={20} />
+                  <div>
+                    <div className="font-medium text-gray-800">Tech Sector Expansion</div>
+                    <div className="text-sm text-gray-600">Digital infrastructure boom</div>
+                  </div>
+                </div>
+                <div className="text-blue-600 font-bold">+28%</div>
+              </div>
+              
+              <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                <div className="flex items-center">
+                  <Coins className="text-yellow-600 mr-3" size={20} />
+                  <div>
+                    <div className="font-medium text-gray-800">Currency Stability</div>
+                    <div className="text-sm text-gray-600">Reduced volatility across markets</div>
+                  </div>
+                </div>
+                <div className="text-yellow-600 font-bold">+12%</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h4 className="font-bold text-gray-800 mb-4">Risk Alerts</h4>
+            <div className="space-y-4">
+              <div className="flex items-start space-x-3 p-3 bg-red-50 rounded-lg">
+                <div className="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                <div>
+                  <div className="font-medium text-red-800">High Risk Alert</div>
+                  <div className="text-sm text-red-600">Political instability detected in Region X</div>
+                  <div className="text-xs text-red-500 mt-1">2 hours ago</div>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+                <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                <div>
+                  <div className="font-medium text-yellow-800">Medium Risk Alert</div>
+                  <div className="text-sm text-yellow-600">Currency fluctuation in NGN/USD pair</div>
+                  <div className="text-xs text-yellow-500 mt-1">6 hours ago</div>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                <div>
+                  <div className="font-medium text-green-800">Risk Mitigation Success</div>
+                  <div className="text-sm text-green-600">Portfolio diversification improved by 15%</div>
+                  <div className="text-xs text-green-500 mt-1">1 day ago</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

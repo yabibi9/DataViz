@@ -1,10 +1,19 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { Target, DollarSign, Shield, Users, BarChart3, ArrowUpRight } from "lucide-react";
 import RiskMetricCard from "@/components/RiskMetricCard";
 import ProjectCard from "@/components/ProjectCard";
+import ProjectModal from "@/components/ProjectModal";
+import { useEnhancedToast } from "@/hooks/use-toast-enhanced";
+import { apiRequest } from "@/lib/queryClient";
 import { type Project } from "@shared/schema";
 
 export default function Dashboard() {
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const { showInvestmentSuccess, showError } = useEnhancedToast();
+  const queryClient = useQueryClient();
+
   const { data: marketData } = useQuery({
     queryKey: ["/api/market-data"],
   });
@@ -19,9 +28,37 @@ export default function Dashboard() {
 
   const featuredProjects = (projects as Project[] | undefined)?.filter((p: Project) => p.stage === "Investment Ready") || [];
 
+  const investmentMutation = useMutation({
+    mutationFn: async (data: { projectId: string; amount: number }) => {
+      return apiRequest("/api/portfolio", {
+        method: "POST",
+        body: {
+          userId: "sample-user-id", // In real app, get from auth context
+          projectId: data.projectId,
+          investmentAmount: data.amount.toString(),
+          status: "active"
+        }
+      });
+    },
+    onSuccess: (_, variables) => {
+      const project = featuredProjects.find(p => p.id === variables.projectId);
+      if (project) {
+        showInvestmentSuccess(project.title, variables.amount);
+      }
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
+      setSelectedProject(null);
+    },
+    onError: () => {
+      showError("Investment failed. Please try again.");
+    }
+  });
+
   const handleViewDetails = (project: Project) => {
-    console.log("View project details:", project);
-    // TODO: Implement project details modal or navigation
+    setSelectedProject(project);
+  };
+
+  const handleInvestment = (projectId: string, amount: number) => {
+    investmentMutation.mutate({ projectId, amount });
   };
 
   return (
@@ -179,9 +216,12 @@ export default function Dashboard() {
         <div className="bg-white rounded-xl shadow-lg p-6">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-bold text-gray-800">Investment-Ready Projects</h3>
-            <button className="text-blue-600 hover:text-blue-800 font-medium flex items-center">
+            <Link 
+              href="/marketplace" 
+              className="text-blue-600 hover:text-blue-800 font-medium flex items-center"
+            >
               View All <ArrowUpRight className="w-4 h-4 ml-1" />
-            </button>
+            </Link>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -194,6 +234,16 @@ export default function Dashboard() {
             ))}
           </div>
         </div>
+
+        {/* Project Modal */}
+        {selectedProject && (
+          <ProjectModal
+            project={selectedProject}
+            isOpen={!!selectedProject}
+            onClose={() => setSelectedProject(null)}
+            onInvest={handleInvestment}
+          />
+        )}
       </div>
     </div>
   );

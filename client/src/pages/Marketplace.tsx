@@ -1,34 +1,93 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Search, Filter } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { SlidersHorizontal } from "lucide-react";
 import ProjectCard from "@/components/ProjectCard";
+import ProjectModal from "@/components/ProjectModal";
+import SearchBar from "@/components/SearchBar";
+import LoadingSpinner from "@/components/LoadingSpinner";
+import { useEnhancedToast } from "@/hooks/use-toast-enhanced";
+import { apiRequest } from "@/lib/queryClient";
 import { type Project } from "@shared/schema";
 
 export default function Marketplace() {
   const [selectedCountry, setSelectedCountry] = useState("all");
   const [selectedSector, setSelectedSector] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
+  const { showInvestmentSuccess, showError } = useEnhancedToast();
+  const queryClient = useQueryClient();
 
   const { data: projects, isLoading } = useQuery({
     queryKey: ["/api/projects", { country: selectedCountry, sector: selectedSector, search: searchQuery }],
   });
 
+  const investmentMutation = useMutation({
+    mutationFn: async (data: { projectId: string; amount: number }) => {
+      return apiRequest("/api/portfolio", {
+        method: "POST",
+        body: {
+          userId: "sample-user-id", // In real app, get from auth context
+          projectId: data.projectId,
+          investmentAmount: data.amount.toString(),
+          status: "active"
+        }
+      });
+    },
+    onSuccess: (_, variables) => {
+      const project = (projects as Project[] | undefined)?.find(p => p.id === variables.projectId);
+      if (project) {
+        showInvestmentSuccess(project.title, variables.amount);
+      }
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
+      setSelectedProject(null);
+    },
+    onError: () => {
+      showError("Investment failed. Please try again.");
+    }
+  });
+
   const handleViewDetails = (project: Project) => {
-    console.log("View project details:", project);
-    // TODO: Implement project details modal or navigation
+    setSelectedProject(project);
   };
+
+  const handleInvestment = (projectId: string, amount: number) => {
+    investmentMutation.mutate({ projectId, amount });
+  };
+
+  const handleFilterToggle = (filter: string) => {
+    setActiveFilters(prev =>
+      prev.includes(filter)
+        ? prev.filter(f => f !== filter)
+        : [...prev, filter]
+    );
+  };
+
+  // Apply active filters to projects
+  const filteredProjects = (projects as Project[] | undefined)?.filter(project => {
+    if (activeFilters.length === 0) return true;
+    
+    return activeFilters.some(filter => {
+      switch (filter) {
+        case "Investment Ready": return project.stage === "Investment Ready";
+        case "Blended Finance": return project.blendedFinance;
+        case "High Impact": return project.progress >= 80;
+        case "Low Risk": return project.riskRating.startsWith("A");
+        case "Quick Deploy": return parseInt(project.timeline) <= 24;
+        default: return true;
+      }
+    });
+  }) || [];
 
   const filterTags = ["Investment Ready", "Blended Finance", "High Impact", "Low Risk", "Quick Deploy"];
 
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-gray-200 rounded w-1/4"></div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-96 bg-gray-200 rounded-xl"></div>
-            ))}
+        <div className="flex items-center justify-center min-h-96">
+          <div className="text-center">
+            <LoadingSpinner size="lg" className="mx-auto mb-4" />
+            <div className="text-gray-600">Loading investment projects...</div>
           </div>
         </div>
       </div>
@@ -41,16 +100,12 @@ export default function Marketplace() {
         {/* Search and Filters */}
         <div className="bg-white rounded-xl shadow-lg p-6">
           <div className="flex flex-col lg:flex-row gap-4 mb-6">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-              <input
-                type="text"
-                placeholder="Search projects by name, sector, or country..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
+            <SearchBar
+              placeholder="Search projects by name, sector, or country..."
+              value={searchQuery}
+              onChange={setSearchQuery}
+              className="flex-1"
+            />
             <div className="flex gap-3">
               <select
                 value={selectedCountry}
@@ -75,7 +130,7 @@ export default function Marketplace() {
                 <option value="Technology">Technology</option>
               </select>
               <button className="px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                <Filter size={20} />
+                <SlidersHorizontal size={20} />
               </button>
             </div>
           </div>
@@ -85,7 +140,12 @@ export default function Marketplace() {
             {filterTags.map((tag) => (
               <button
                 key={tag}
-                className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-blue-100 hover:text-blue-700 transition-colors"
+                onClick={() => handleFilterToggle(tag)}
+                className={`px-3 py-1 rounded-full text-sm transition-colors ${
+                  activeFilters.includes(tag)
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-blue-100 hover:text-blue-700"
+                }`}
               >
                 {tag}
               </button>
@@ -93,9 +153,29 @@ export default function Marketplace() {
           </div>
         </div>
 
+        {/* Results Summary */}
+        <div className="flex justify-between items-center">
+          <div className="text-gray-600">
+            Showing {filteredProjects.length} of {(projects as Project[] | undefined)?.length || 0} projects
+            {activeFilters.length > 0 && (
+              <span className="ml-2 text-blue-600">
+                ({activeFilters.length} filter{activeFilters.length > 1 ? 's' : ''} applied)
+              </span>
+            )}
+          </div>
+          {activeFilters.length > 0 && (
+            <button
+              onClick={() => setActiveFilters([])}
+              className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+            >
+              Clear all filters
+            </button>
+          )}
+        </div>
+
         {/* Projects Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          {(projects as Project[] | undefined)?.map((project: Project) => (
+          {filteredProjects.map((project: Project) => (
             <ProjectCard 
               key={project.id} 
               project={project} 
@@ -104,11 +184,21 @@ export default function Marketplace() {
           ))}
         </div>
 
-        {!(projects as Project[] | undefined)?.length && (
+        {!filteredProjects.length && (
           <div className="text-center py-12">
             <div className="text-gray-500 text-lg">No projects found matching your criteria.</div>
             <div className="text-gray-400 text-sm mt-2">Try adjusting your search or filters.</div>
           </div>
+        )}
+
+        {/* Project Modal */}
+        {selectedProject && (
+          <ProjectModal
+            project={selectedProject}
+            isOpen={!!selectedProject}
+            onClose={() => setSelectedProject(null)}
+            onInvest={handleInvestment}
+          />
         )}
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Target, Bell, Menu, X } from "lucide-react";
+import { Target, Menu, X } from "lucide-react";
+import NotificationBadge from "./NotificationBadge";
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -48,13 +49,14 @@ export default function Navigation() {
           </div>
           
           <div className="flex items-center space-x-4">
-            <button className="text-gray-400 hover:text-gray-500 p-2">
-              <Bell size={20} />
-            </button>
+            <NotificationBadge />
             <div className="hidden md:flex items-center space-x-3">
-              <span className="text-sm text-gray-700">John Investor</span>
-              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-sm font-medium">JI</span>
+              <div className="text-right">
+                <div className="text-sm font-medium text-gray-700">John Investor</div>
+                <div className="text-xs text-gray-500">Premium Member</div>
+              </div>
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                <span className="text-white text-sm font-medium">JI</span>
               </div>
             </div>
             

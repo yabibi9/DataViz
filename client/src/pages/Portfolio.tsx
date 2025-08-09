@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PieChart, TrendingUp, DollarSign, Target, BarChart3 } from "lucide-react";
-import { type Project } from "@shared/schema";
+import { PieChart, TrendingUp, DollarSign, Target, BarChart3, Eye, Download, AlertCircle } from "lucide-react";
+import ProjectModal from "@/components/ProjectModal";
+import { type Project, type PortfolioInvestment } from "@shared/schema";
 
 export default function Portfolio() {
   const [userId] = useState("sample-user-id"); // In real app, get from auth context
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const { data: portfolioInvestments } = useQuery({
     queryKey: ["/api/portfolio", userId],
@@ -13,6 +15,21 @@ export default function Portfolio() {
   const { data: projects } = useQuery({
     queryKey: ["/api/projects"],
   });
+
+  const investments = portfolioInvestments as PortfolioInvestment[] | undefined;
+  const allProjects = projects as Project[] | undefined;
+
+  // Get invested projects
+  const investedProjects = allProjects?.filter(project =>
+    investments?.some(inv => inv.projectId === project.id)
+  ) || [];
+
+  // Calculate actual portfolio metrics from real data
+  const actualPortfolioMetrics = {
+    totalInvested: investments?.reduce((sum, inv) => sum + parseFloat(inv.investmentAmount), 0) || 0,
+    activeInvestments: investments?.filter(inv => inv.status === "active").length || 0,
+    completedInvestments: investments?.filter(inv => inv.status === "completed").length || 0,
+  };
 
   // Sample portfolio data for demonstration
   const portfolioMetrics = {
@@ -51,7 +68,9 @@ export default function Portfolio() {
               <DollarSign size={32} />
               <span className="text-blue-200 text-sm">Total Invested</span>
             </div>
-            <div className="text-3xl font-bold mb-2">{portfolioMetrics.totalInvested}</div>
+            <div className="text-3xl font-bold mb-2">
+              ${actualPortfolioMetrics.totalInvested.toLocaleString()}
+            </div>
             <div className="text-blue-200">Capital deployed</div>
           </div>
 
@@ -78,7 +97,7 @@ export default function Portfolio() {
               <Target size={32} />
               <span className="text-yellow-200 text-sm">Active</span>
             </div>
-            <div className="text-3xl font-bold mb-2">{portfolioMetrics.activeInvestments}</div>
+            <div className="text-3xl font-bold mb-2">{actualPortfolioMetrics.activeInvestments}</div>
             <div className="text-yellow-200">Investments</div>
           </div>
         </div>
@@ -141,36 +160,68 @@ export default function Portfolio() {
           </div>
         </div>
 
-        {/* Recent Activity */}
+        {/* Portfolio Investments */}
         <div className="bg-white rounded-xl shadow-lg p-6">
-          <h3 className="text-lg font-bold text-gray-800 mb-4">Recent Activity</h3>
-          <div className="space-y-4">
-            {recentActivity.map((activity, index) => (
-              <div key={index} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                <div className="flex items-center space-x-4">
-                  <div className={`w-2 h-2 rounded-full ${
-                    activity.type === "Investment" ? "bg-blue-500" : "bg-green-500"
-                  }`}></div>
-                  <div>
-                    <div className="font-medium text-gray-800">
-                      {activity.type} - {activity.project}
+          <h3 className="text-lg font-bold text-gray-800 mb-4">Your Investments</h3>
+          {investedProjects.length > 0 ? (
+            <div className="space-y-4">
+              {investedProjects.map((project) => {
+                const investment = investments?.find(inv => inv.projectId === project.id);
+                return (
+                  <div key={project.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-xl">
+                          {project.sector === "Renewable Energy" && "☀️"}
+                          {project.sector === "Agriculture" && "🌾"}
+                          {project.sector === "Infrastructure" && "🚛"}
+                          {project.sector === "Technology" && "📡"}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="font-medium text-gray-800">{project.title}</div>
+                        <div className="text-sm text-gray-600">{project.country} • {project.sector}</div>
+                      </div>
                     </div>
-                    <div className="text-sm text-gray-600">{activity.date}</div>
+                    <div className="flex items-center space-x-4">
+                      <div className="text-right">
+                        <div className="font-bold text-gray-800">
+                          ${investment ? parseFloat(investment.investmentAmount).toLocaleString() : 'N/A'}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          {investment?.investmentDate ? new Date(investment.investmentDate).toLocaleDateString() : 'N/A'}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setSelectedProject(project)}
+                        className="p-2 text-gray-400 hover:text-blue-600"
+                      >
+                        <Eye size={20} />
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <div className="text-right">
-                  <div className="font-bold text-gray-800">{activity.amount}</div>
-                  <div className={`text-sm ${
-                    activity.status === "Completed" ? "text-green-600" :
-                    activity.status === "Received" ? "text-blue-600" : "text-yellow-600"
-                  }`}>
-                    {activity.status}
-                  </div>
-                </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertCircle className="text-gray-400" size={32} />
               </div>
-            ))}
-          </div>
+              <div className="text-gray-500 text-lg mb-2">No investments yet</div>
+              <div className="text-gray-400 text-sm">Start investing in African development projects to build your portfolio.</div>
+            </div>
+          )}
         </div>
+
+        {/* Project Modal */}
+        {selectedProject && (
+          <ProjectModal
+            project={selectedProject}
+            isOpen={!!selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
       </div>
     </div>
   );
