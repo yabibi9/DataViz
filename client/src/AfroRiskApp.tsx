@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+// Note: Components are in development - using current structure for now
 import {
   TrendingUp,
   Shield,
@@ -609,7 +610,9 @@ const AfroRiskApp = () => {
             </div>
           )}
 
-          {activeView === 'analytics' && (
+          {/* Production Analytics View will be implemented */}
+          
+          {activeView === 'analytics-old' && (
             <div className="space-y-6 p-6">
               {/* Data Overview */}
               <div className="bg-white rounded-xl shadow-lg p-6">

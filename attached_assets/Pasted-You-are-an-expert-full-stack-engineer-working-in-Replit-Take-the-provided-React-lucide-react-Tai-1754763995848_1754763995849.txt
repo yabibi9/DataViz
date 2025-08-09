@@ -1,0 +1,94 @@
+You are an expert full‑stack engineer working in Replit. Take the provided React (lucide-react + Tailwind classes) dashboard code and evolve it into a production‑grade **Data & Analytics Platform** for African markets (codename: “Afrorisk”).
+
+### High-level goals
+- Keep the current look/feel, icons, and Tailwind vibe, but refactor into a **modular, type‑safe, live-data** app with analytics.
+- Add **real-time data**, **interactive charts/maps**, **export tools**, **role-based access**, **offline/PWA**, and **robust tests**.
+- Ship as a working project runnable inside Replit with a seeded database and mock/live data sources.
+
+---
+
+## 1) Project foundation
+- Migrate to **Vite + React + TypeScript** (or Next.js if easier in Replit). Keep Tailwind.
+- Directory structure:
+  - `/src/components/*` (cards, tables, charts, filters, loaders, toasts)
+  - `/src/features/*` (dashboard, marketplace, analytics, finance, settings)
+  - `/src/store/*` (Zustand or Redux toolkit)
+  - `/src/services/*` (api clients, websockets, workers)
+  - `/src/server/*` (Express server or Next API routes; OpenAPI spec)
+  - `/src/lib/*` (utils, currency, date, number, error helpers)
+  - `/src/hooks/*` (useFetch, useLiveQuery, useDebounce, useLocalStorage)
+  - `/tests/*`
+- Add **ESLint + Prettier**, strict TS config.
+- Tailwind set up with dark mode (class) and a polished, accessible theme.
+
+## 2) Data layer & live updates
+- Build an **API layer** (Express server inside Replit or Next API routes) with:
+  - `GET /api/projects`, `GET /api/projects/:id`
+  - `GET /api/metrics/risk`, `GET /api/metrics/market`
+  - `GET /api/finance/fx?pairs=USDNGN,EURGHS,USDKES`
+  - `GET /api/news?country=xx&sector=yy`
+  - `GET /api/policy/updates`
+- Implement **OpenAPI (Swagger UI)** at `/api/docs`.
+- Add **server-sent events or WebSockets** for:
+  - `ws://.../live/risk` (push updated risk metrics)
+  - `ws://.../live/fx` (push FX rates every 10–30s)
+- Create a **data adapter** layer to pull from external sources (mock if keyless; live if keys provided via `.env`):
+  - FX (any free FX API or stubbed generator)
+  - News/policy updates (mock JSON + rotating sample)
+  - Country risk indices (mock then make live-ready)
+- Add **caching** (in-memory + optional Redis if available). Use stale‑while‑revalidate pattern.
+
+## 3) State management & data fetching
+- Use **Zustand (preferred)** for global app state (filters, user, theme, notifications).
+- Create `useQuery` hooks (SWR or react-query) for all GET endpoints with auto refetch, error retries, and optimistic UI where relevant.
+
+## 4) Analytics & visualization
+- Add charts using **Recharts or Chart.js** and maps via **Mapbox GL** or **react-leaflet**.
+- Enhance:
+  - “Real-time Risk Analysis”: sparkline trends, tooltips, drill‑downs, last updated timestamps.
+  - “Sector Performance Index”: interactive bar/line with filters by time window and country.
+  - “Country Risk Assessment”: clickable rows → country detail route with trend charts + news feed.
+  - Currency Hedging Marketplace: compare providers, compute effective cost, show historical rate chart.
+- Add an **“Insights” panel**: AI‑style narrative summaries (rule-based first; placeholder for future LLM).
+
+## 5) Interactivity & UX polish
+- Global **search** (Fuse.js client‑side + server endpoint) across projects, sectors, countries.
+- **Advanced filters**: multi-select, range sliders, chips; persist to URL query string.
+- **Download/Export**: CSV/XLSX (SheetJS), PDF (pdfmake) for any table or chart view.
+- **Upload**: CSV import to augment projects (validate + preview).
+- **Notifications/Toasts** for live updates or errors.
+- **Keyboard shortcuts** for power users.
+- **A11y**: Headings, landmarks, contrast; run axe checks.
+
+## 6) Security & roles
+- Add **role-based access control** (RBAC): investor, developer, analyst, admin.
+- Fake auth for now (switch roles in settings) but design auth middleware for future JWT/OAuth.
+- Input validation with Zod/Valibot on both client and server.
+- Rate limiting on API, basic CORS, and helmet() on the server.
+
+## 7) Offline-first & PWA
+- Make it a **PWA**: service worker, app manifest, offline cache for last data snapshot.
+- Cache recent charts/tables and indicate “OFFLINE” banner when disconnected.
+
+## 8) Data model & seed
+- Convert the hardcoded `projects`, `marketData`, `riskMetrics` to a **seeded JSON/SQLite** dataset.
+- Add a **seed script** to populate 100+ diverse projects across 20+ countries and 10+ sectors.
+- Provide a mock generator for FX/risk values (random walk + seasonal noise).
+
+## 9) Refactor the UI into components
+- Break big components into:
+  - `<StatCard />`, `<ProgressBar />`, `<RiskTile />`, `<ProjectCard />`, `<FilterBar />`, `<DataTable />`, `<DownloadButtons />`, `<MapView />`, `<ChartCard />`
+- Keep lucide-react icons and Tailwind classes; add dark mode toggle; responsive layouts for mobile/desktop.
+
+## 10) Performance
+- Code‑split routes, memoize heavy charts, virtualize long lists (react-virtual).
+- Lighthouse score targets: Perf > 90, A11y > 95, Best Practices > 95.
+
+## 11) Testing & CI
+- **Unit tests**: Jest + React Testing Library for components and hooks.
+- **API tests**: Supertest for server routes.
+- **E2E**: Playwright for core flows (filters, exports, websocket live updates).
+- Add a simple GitHub Actions (or Replit CI) script to run tests and type checks on push.
+
+## 12) Environment & config
+- Add `.env.example` with:

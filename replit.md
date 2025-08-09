@@ -1,10 +1,26 @@
-# AfroRisk Solutions - Investment Risk Management Platform
+# AfroRisk Solutions - Production-Grade African Investment Analytics Platform
 
 ## Overview
 
-AfroRisk Solutions is a comprehensive investment risk management platform focused on African markets. The platform connects investors with development projects through risk analysis and impact tracking. It serves three primary user types: investors, project developers, and analysts, providing tools for project discovery, risk assessment, portfolio management, and market analytics.
+AfroRisk Solutions is a comprehensive, production-grade investment risk management and analytics platform focused on African markets. The platform connects investors with development projects through real-time risk analysis, live data feeds, and advanced analytics. It serves multiple user types with role-based access control and provides tools for project discovery, risk assessment, portfolio management, live market analytics, and policy tracking.
 
-The application is designed to facilitate investment decisions in African development projects across sectors including renewable energy, agriculture, infrastructure, and technology, with features for blended finance opportunities and impact measurement.
+The application facilitates investment decisions in African development projects across sectors including renewable energy, agriculture, infrastructure, and technology, with features for blended finance opportunities, currency hedging, real-time data visualization, and impact measurement.
+
+## Recent Updates (January 2025)
+
+### Production Architecture Migration
+- **Modular Component System**: Refactored into production-ready components (StatCard, RiskTile, DataTable)
+- **Type-Safe API Layer**: Implemented comprehensive API service with Zod validation and error handling
+- **State Management**: Added Zustand store for global state with persistence and theme management
+- **Custom Hooks**: Created useQuery and useMutation hooks for data fetching with caching and retry logic
+- **Real-time Data**: Implemented WebSocket connections for live FX rates, risk metrics, and policy updates
+
+### Enhanced Analytics Features
+- **Interactive Controls**: Advanced filtering, time range selection, and multi-country comparison
+- **Live Data Refresh**: Auto-refresh capabilities with configurable intervals and manual refresh
+- **Custom Alerts**: Real-time alert system with severity levels and threshold-based notifications
+- **Export Capabilities**: Multi-format export (Excel, PDF, CSV) with custom dataset options
+- **Advanced Visualization**: Interactive charts with dynamic metric switching and trend analysis
 
 ## User Preferences
 
