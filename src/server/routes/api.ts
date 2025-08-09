@@ -1,6 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import { generateMockData } from '../data/mockGenerator';
+import { liveDataService } from '../../services/liveDataService';
 
 const router = express.Router();
 
@@ -137,24 +138,17 @@ router.get('/metrics/risk/:category/history', (req, res) => {
 });
 
 // FX rates endpoints
-router.get('/finance/fx', validateQuery(FXQuerySchema), (req, res) => {
-  const { pairs } = req.query as any;
-  
-  let rates = fxRatesData;
-  
-  if (pairs) {
-    const requestedPairs = pairs.split(',').map((p: string) => p.trim().toUpperCase());
-    rates = rates.filter(rate => requestedPairs.includes(rate.pair));
+router.get('/finance/fx', validateQuery(FXQuerySchema), async (req, res) => {
+  try {
+    const { pairs } = req.query as any;
+    const requestedPairs = pairs ? pairs.split(',').map((p: string) => p.trim().toUpperCase()) : undefined;
+    
+    const rates = await liveDataService.getFXRates(requestedPairs);
+    res.json(rates);
+  } catch (error) {
+    console.error('FX rates error:', error);
+    res.status(500).json({ error: 'Failed to fetch FX rates' });
   }
-  
-  // Add some real-time variation to simulate live data
-  rates = rates.map(rate => ({
-    ...rate,
-    rate: rate.rate * (1 + (Math.random() - 0.5) * 0.02), // ±1% variation
-    timestamp: new Date().toISOString()
-  }));
-  
-  res.json(rates);
 });
 
 router.get('/finance/fx/:pair/history', (req, res) => {

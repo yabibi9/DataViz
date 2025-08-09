@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-// Note: Components are in development - using current structure for now
+// Temporary simplified version - production components being finalized
 import {
   TrendingUp,
   Shield,
@@ -167,57 +167,44 @@ const AfroRiskApp = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedCountry, setSelectedCountry] = useState('all');
   const [selectedSector, setSelectedSector] = useState('all');
-  const [userType] = useState('investor'); // Can be 'investor', 'developer', 'analyst'
+  const [userType] = useState('investor');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   
-  // Interactive analytics state
-  const [selectedMetric, setSelectedMetric] = useState('energy');
-  const [timeRange, setTimeRange] = useState('1Y');
-  const [comparisonMode, setComparisonMode] = useState(false);
-  const [selectedCountries, setSelectedCountries] = useState(['ghana', 'kenya', 'nigeria']);
-  const [alertsEnabled, setAlertsEnabled] = useState(true);
-  const [dataRefreshRate, setDataRefreshRate] = useState(300); // seconds
-  
-  // Real-time data simulation
-  const [lastDataUpdate, setLastDataUpdate] = useState(new Date());
-  const [isDataLoading, setIsDataLoading] = useState(false);
-  
-  // Interactive functions
-  const refreshAnalytics = async () => {
-    setIsDataLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API call
-    setLastDataUpdate(new Date());
-    setIsDataLoading(false);
-  };
-  
-  const toggleCountryComparison = (country: string) => {
-    setSelectedCountries(prev => 
-      prev.includes(country) 
-        ? prev.filter(c => c !== country)
-        : [...prev, country]
-    );
-  };
-  
-  const exportAnalytics = (format: 'excel' | 'pdf' | 'csv') => {
-    console.log(`Exporting analytics data in ${format} format...`);
-    // Implement actual export functionality
-  };
-  
-  const createAlert = (metric: string, threshold: number, operator: 'above' | 'below') => {
-    console.log(`Creating alert: ${metric} ${operator} ${threshold}`);
-    // Implement alert creation
-  };
-  
-  // Auto-refresh data
+  // Initialize WebSocket connection
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (activeView === 'analytics' && alertsEnabled) {
-        refreshAnalytics();
-      }
-    }, dataRefreshRate * 1000);
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
     
-    return () => clearInterval(interval);
-  }, [activeView, alertsEnabled, dataRefreshRate]);
+    try {
+      const ws = new WebSocket(wsUrl);
+      
+      ws.onopen = () => {
+        console.log('WebSocket connected');
+        setIsConnected(true);
+      };
+      
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          console.log('Live data update:', data.type);
+        } catch (error) {
+          console.error('WebSocket message error:', error);
+        }
+      };
+      
+      ws.onclose = () => {
+        console.log('WebSocket disconnected');
+        setIsConnected(false);
+      };
+      
+      return () => {
+        ws.close();
+      };
+    } catch (error) {
+      console.error('WebSocket connection failed:', error);
+    }
+  }, []);
 
   const views = [
     { id: 'dashboard', name: 'Dashboard', icon: BarChart3 },
@@ -254,17 +241,25 @@ const AfroRiskApp = () => {
             </div>
             
             <div className="flex items-center space-x-4">
+              {/* Live Data Indicator */}
+              <div className="hidden md:flex items-center space-x-2 px-3 py-1 rounded-full bg-gray-100">
+                <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
+                <span className="text-xs font-medium text-gray-600">
+                  {isConnected ? 'LIVE DATA' : 'OFFLINE'}
+                </span>
+              </div>
+              
               <button className="relative text-gray-400 hover:text-gray-500 p-2">
                 <Bell size={20} />
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
               </button>
               <div className="hidden md:flex items-center space-x-3">
                 <div className="text-right">
-                  <div className="text-sm font-medium text-gray-700">John Investor</div>
-                  <div className="text-xs text-gray-500">Premium Member</div>
+                  <div className="text-sm font-medium text-gray-700">Sarah Okafor</div>
+                  <div className="text-xs text-gray-500 capitalize">{userType} • Analyst</div>
                 </div>
                 <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-medium">JI</span>
+                  <span className="text-white text-sm font-medium">SO</span>
                 </div>
               </div>
             </div>

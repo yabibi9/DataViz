@@ -1,166 +1,157 @@
+// Zustand store for global application state
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-
-export type UserRole = 'investor' | 'developer' | 'analyst' | 'admin';
-export type Theme = 'light' | 'dark' | 'system';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 interface User {
   id: string;
   name: string;
   email: string;
-  role: UserRole;
+  role: 'investor' | 'developer' | 'analyst' | 'admin';
   avatar?: string;
 }
 
-interface NotificationState {
+interface Notification {
   id: string;
   type: 'info' | 'success' | 'warning' | 'error';
   title: string;
   message: string;
   timestamp: Date;
   read: boolean;
-}
-
-interface FilterState {
-  countries: string[];
-  sectors: string[];
-  riskRange: [number, number];
-  fundingRange: [number, number];
-  dateRange: [Date | null, Date | null];
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
 }
 
 interface AppState {
-  // User & Auth
+  // User state
   user: User | null;
-  isAuthenticated: boolean;
+  setUser: (user: User | null) => void;
   
-  // Theme
-  theme: Theme;
+  // Theme state
   isDarkMode: boolean;
+  theme: 'light' | 'dark' | 'system';
+  setTheme: (theme: 'light' | 'dark' | 'system') => void;
+  toggleDarkMode: () => void;
   
-  // Navigation
+  // UI state
   activeView: string;
+  setActiveView: (view: string) => void;
   sidebarOpen: boolean;
-  
-  // Filters
-  filters: FilterState;
+  setSidebarOpen: (open: boolean) => void;
+  toggleSidebar: () => void;
   
   // Notifications
-  notifications: NotificationState[];
+  notifications: Notification[];
   unreadCount: number;
-  
-  // Data refresh
-  lastDataUpdate: Date | null;
-  isDataLoading: boolean;
-  autoRefreshEnabled: boolean;
-  refreshInterval: number; // seconds
-  
-  // Analytics settings
-  selectedMetrics: string[];
-  selectedCountries: string[];
-  timeRange: string;
-  comparisonMode: boolean;
-  
-  // Actions
-  setUser: (user: User | null) => void;
-  setTheme: (theme: Theme) => void;
-  toggleDarkMode: () => void;
-  setActiveView: (view: string) => void;
-  toggleSidebar: () => void;
-  updateFilters: (filters: Partial<FilterState>) => void;
-  resetFilters: () => void;
-  addNotification: (notification: Omit<NotificationState, 'id' | 'timestamp' | 'read'>) => void;
-  markNotificationRead: (id: string) => void;
+  addNotification: (notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => void;
+  markAsRead: (id: string) => void;
   clearNotifications: () => void;
-  setDataLoading: (loading: boolean) => void;
+  
+  // Data state
+  lastDataUpdate: Date | null;
   updateLastRefresh: () => void;
-  toggleAutoRefresh: () => void;
-  setRefreshInterval: (interval: number) => void;
-  updateAnalyticsSettings: (settings: {
-    selectedMetrics?: string[];
-    selectedCountries?: string[];
-    timeRange?: string;
-    comparisonMode?: boolean;
-  }) => void;
+  isOnline: boolean;
+  setOnlineStatus: (online: boolean) => void;
+  
+  // Filter state
+  filters: {
+    country: string;
+    sector: string;
+    riskRating: string;
+    fundingRange: [number, number];
+    timeRange: string;
+  };
+  setFilters: (filters: Partial<AppState['filters']>) => void;
+  resetFilters: () => void;
+  
+  // Analytics state
+  selectedMetrics: string[];
+  comparisonMode: boolean;
+  selectedCountries: string[];
+  setSelectedMetrics: (metrics: string[]) => void;
+  toggleComparisonMode: () => void;
+  setSelectedCountries: (countries: string[]) => void;
+  
+  // Settings
+  settings: {
+    dataRefreshInterval: number;
+    alertsEnabled: boolean;
+    autoSave: boolean;
+    currency: string;
+    language: string;
+  };
+  updateSettings: (settings: Partial<AppState['settings']>) => void;
 }
 
-const defaultFilters: FilterState = {
-  countries: [],
-  sectors: [],
-  riskRange: [0, 10],
-  fundingRange: [0, 100000000],
-  dateRange: [null, null]
+const defaultFilters = {
+  country: 'all',
+  sector: 'all',
+  riskRating: 'all',
+  fundingRange: [0, 1000] as [number, number],
+  timeRange: '1Y'
+};
+
+const defaultSettings = {
+  dataRefreshInterval: 300000, // 5 minutes
+  alertsEnabled: true,
+  autoSave: true,
+  currency: 'USD',
+  language: 'en'
+};
+
+// Mock user data for development
+const mockUser: User = {
+  id: 'user_001',
+  name: 'Sarah Okafor',
+  email: 'sarah.okafor@afrorisk.solutions',
+  role: 'analyst',
+  avatar: undefined
 };
 
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      // Initial state
-      user: null,
-      isAuthenticated: false,
-      theme: 'system',
-      isDarkMode: false,
-      activeView: 'dashboard',
-      sidebarOpen: false,
-      filters: defaultFilters,
-      notifications: [],
-      unreadCount: 0,
-      lastDataUpdate: null,
-      isDataLoading: false,
-      autoRefreshEnabled: true,
-      refreshInterval: 300,
-      selectedMetrics: ['gdp', 'risk', 'fdi'],
-      selectedCountries: ['ghana', 'kenya', 'nigeria'],
-      timeRange: '1Y',
-      comparisonMode: false,
-
-      // Actions
-      setUser: (user) => set({ user, isAuthenticated: !!user }),
+      // User state
+      user: mockUser,
+      setUser: (user) => set({ user }),
       
+      // Theme state  
+      isDarkMode: false,
+      theme: 'system',
       setTheme: (theme) => {
-        const isDarkMode = theme === 'dark' || 
+        const isDark = theme === 'dark' || 
           (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         
-        if (isDarkMode) {
+        set({ theme, isDarkMode: isDark });
+        
+        // Apply theme to document
+        if (isDark) {
           document.documentElement.classList.add('dark');
         } else {
           document.documentElement.classList.remove('dark');
         }
-        
-        set({ theme, isDarkMode });
       },
-      
       toggleDarkMode: () => {
         const { isDarkMode } = get();
-        const newDarkMode = !isDarkMode;
-        
-        if (newDarkMode) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-        
-        set({ 
-          isDarkMode: newDarkMode,
-          theme: newDarkMode ? 'dark' : 'light'
-        });
+        const newTheme = isDarkMode ? 'light' : 'dark';
+        get().setTheme(newTheme);
       },
       
-      setActiveView: (activeView) => set({ activeView }),
-      
+      // UI state
+      activeView: 'dashboard',
+      setActiveView: (view) => set({ activeView: view }),
+      sidebarOpen: false,
+      setSidebarOpen: (open) => set({ sidebarOpen: open }),
       toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
       
-      updateFilters: (newFilters) => set((state) => ({
-        filters: { ...state.filters, ...newFilters }
-      })),
-      
-      resetFilters: () => set({ filters: defaultFilters }),
-      
+      // Notifications
+      notifications: [],
+      unreadCount: 0,
       addNotification: (notification) => {
-        const id = Date.now().toString();
-        const newNotification: NotificationState = {
+        const newNotification: Notification = {
           ...notification,
-          id,
+          id: `notif_${Date.now()}_${Math.random().toString(36).substring(2)}`,
           timestamp: new Date(),
           read: false
         };
@@ -170,45 +161,87 @@ export const useAppStore = create<AppState>()(
           unreadCount: state.unreadCount + 1
         }));
       },
-      
-      markNotificationRead: (id) => set((state) => ({
-        notifications: state.notifications.map(n => 
-          n.id === id ? { ...n, read: true } : n
-        ),
-        unreadCount: Math.max(0, state.unreadCount - 1)
-      })),
-      
+      markAsRead: (id) => {
+        set((state) => ({
+          notifications: state.notifications.map((notif) =>
+            notif.id === id ? { ...notif, read: true } : notif
+          ),
+          unreadCount: Math.max(0, state.unreadCount - 1)
+        }));
+      },
       clearNotifications: () => set({ notifications: [], unreadCount: 0 }),
       
-      setDataLoading: (isDataLoading) => set({ isDataLoading }),
-      
+      // Data state
+      lastDataUpdate: null,
       updateLastRefresh: () => set({ lastDataUpdate: new Date() }),
+      isOnline: navigator.onLine,
+      setOnlineStatus: (online) => set({ isOnline: online }),
       
-      toggleAutoRefresh: () => set((state) => ({ 
-        autoRefreshEnabled: !state.autoRefreshEnabled 
-      })),
+      // Filter state
+      filters: defaultFilters,
+      setFilters: (newFilters) => 
+        set((state) => ({ filters: { ...state.filters, ...newFilters } })),
+      resetFilters: () => set({ filters: defaultFilters }),
       
-      setRefreshInterval: (refreshInterval) => set({ refreshInterval }),
+      // Analytics state
+      selectedMetrics: ['energy', 'agriculture', 'technology'],
+      comparisonMode: false,
+      selectedCountries: ['nigeria', 'kenya', 'ghana'],
+      setSelectedMetrics: (metrics) => set({ selectedMetrics: metrics }),
+      toggleComparisonMode: () => 
+        set((state) => ({ comparisonMode: !state.comparisonMode })),
+      setSelectedCountries: (countries) => set({ selectedCountries: countries }),
       
-      updateAnalyticsSettings: (settings) => set((state) => ({
-        selectedMetrics: settings.selectedMetrics ?? state.selectedMetrics,
-        selectedCountries: settings.selectedCountries ?? state.selectedCountries,
-        timeRange: settings.timeRange ?? state.timeRange,
-        comparisonMode: settings.comparisonMode ?? state.comparisonMode
-      }))
+      // Settings
+      settings: defaultSettings,
+      updateSettings: (newSettings) =>
+        set((state) => ({ settings: { ...state.settings, ...newSettings } }))
     }),
     {
-      name: 'afrorisk-store',
+      name: 'afrorisk-app-storage',
+      storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         user: state.user,
         theme: state.theme,
+        isDarkMode: state.isDarkMode,
         filters: state.filters,
-        autoRefreshEnabled: state.autoRefreshEnabled,
-        refreshInterval: state.refreshInterval,
         selectedMetrics: state.selectedMetrics,
+        comparisonMode: state.comparisonMode,
         selectedCountries: state.selectedCountries,
-        timeRange: state.timeRange
+        settings: state.settings
       })
     }
   )
 );
+
+// Listen for system theme changes
+if (typeof window !== 'undefined') {
+  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  mediaQuery.addEventListener('change', (e) => {
+    const { theme, setTheme } = useAppStore.getState();
+    if (theme === 'system') {
+      setTheme('system'); // Trigger theme update
+    }
+  });
+  
+  // Listen for online/offline events
+  window.addEventListener('online', () => {
+    useAppStore.getState().setOnlineStatus(true);
+    useAppStore.getState().addNotification({
+      type: 'success',
+      title: 'Connection Restored',
+      message: 'You are back online. Data will sync automatically.'
+    });
+  });
+  
+  window.addEventListener('offline', () => {
+    useAppStore.getState().setOnlineStatus(false);
+    useAppStore.getState().addNotification({
+      type: 'warning',
+      title: 'Connection Lost',
+      message: 'You are offline. Some features may be limited.'
+    });
+  });
+}
+
+export default useAppStore;

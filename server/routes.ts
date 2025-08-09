@@ -2,8 +2,19 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProjectSchema, insertRiskMetricSchema, insertPortfolioInvestmentSchema } from "@shared/schema";
+import swaggerUi from "swagger-ui-express";
+import { openAPISpec } from "../src/server/swagger";
+import { WebSocketServer } from "ws";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // API Documentation
+  app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openAPISpec, {
+    customCss: '.swagger-ui .topbar { display: none }',
+    customSiteTitle: 'AfroRisk Solutions API',
+  }));
+
+  // Enhanced endpoints with production features
   // Project routes
   app.get("/api/projects", async (req, res) => {
     try {
@@ -121,5 +132,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // Setup WebSocket server for live data
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  const connections = new Set<any>();
+
+  wss.on('connection', (ws) => {
+    connections.add(ws);
+    console.log(`WebSocket connected. Total: ${connections.size}`);
+    
+    // Send initial data source status
+    ws.send(JSON.stringify({
+      type: 'connection',
+      timestamp: new Date().toISOString(),
+      dataStatus: {
+        fx: { live: false, source: 'SIMULATED' },
+        news: { live: false, source: 'SIMULATED' },
+        risk: { live: false, source: 'SIMULATED' }
+      }
+    }));
+
+    ws.on('close', () => {
+      connections.delete(ws);
+      console.log(`WebSocket disconnected. Total: ${connections.size}`);
+    });
+    
+    ws.on('error', (error: Error) => {
+      console.error('WebSocket error:', error);
+      connections.delete(ws);
+    });
+  });
+
+  // Broadcast live updates
+  const broadcast = (data: any) => {
+    connections.forEach((ws) => {
+      if (ws.readyState === 1) { // WebSocket.OPEN
+        ws.send(JSON.stringify(data));
+      }
+    });
+  };
+
+  // Simulate live data updates for development
+  setInterval(() => {
+    broadcast({
+      type: 'fx_update',
+      timestamp: new Date().toISOString(),
+      source: 'SIMULATED',
+      data: {
+        pair: 'USDNGN',
+        rate: 1650 + (Math.random() - 0.5) * 50,
+        change: (Math.random() - 0.5) * 2
+      }
+    });
+  }, 30000);
+
   return httpServer;
 }
