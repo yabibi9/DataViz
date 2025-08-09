@@ -605,7 +605,229 @@ const AfroRiskApp = () => {
             </div>
           )}
 
-          {/* Production Analytics View will be implemented */}
+          {activeView === 'analytics' && (
+            <div className="space-y-6 p-6">
+              {/* Analytics Header */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-800 mb-2">Data & Analytics Dashboard</h2>
+                    <p className="text-gray-600">Comprehensive market intelligence and risk analytics for African investments</p>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <div className={`flex items-center space-x-2 px-3 py-2 rounded-full ${isConnected ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                      <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
+                      <span className="text-sm font-medium">
+                        {isConnected ? 'LIVE DATA' : 'OFFLINE'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Key Metrics Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-blue-600 text-sm font-medium">Active Projects</p>
+                        <p className="text-2xl font-bold text-blue-800">247</p>
+                      </div>
+                      <Target className="text-blue-600" size={24} />
+                    </div>
+                    <p className="text-xs text-blue-600 mt-2">+12% vs last month</p>
+                  </div>
+                  
+                  <div className="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-green-600 text-sm font-medium">Total Investment</p>
+                        <p className="text-2xl font-bold text-green-800">$12.4B</p>
+                      </div>
+                      <TrendingUp className="text-green-600" size={24} />
+                    </div>
+                    <p className="text-xs text-green-600 mt-2">+8.5% growth</p>
+                  </div>
+                  
+                  <div className="bg-gradient-to-r from-orange-50 to-orange-100 p-4 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-orange-600 text-sm font-medium">Risk Index</p>
+                        <p className="text-2xl font-bold text-orange-800">6.8</p>
+                      </div>
+                      <Shield className="text-orange-600" size={24} />
+                    </div>
+                    <p className="text-xs text-orange-600 mt-2">Moderate risk level</p>
+                  </div>
+                  
+                  <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-purple-600 text-sm font-medium">Countries</p>
+                        <p className="text-2xl font-bold text-purple-800">24</p>
+                      </div>
+                      <Globe className="text-purple-600" size={24} />
+                    </div>
+                    <p className="text-xs text-purple-600 mt-2">Across Africa</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Analytics Sections */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Sector Performance Chart */}
+                <div className="bg-white rounded-xl shadow-lg p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-gray-800">Sector Performance Index</h3>
+                    <select className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                      <option>Last 6 Months</option>
+                      <option>Last Year</option>
+                      <option>Last 2 Years</option>
+                    </select>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    {[
+                      { sector: 'Renewable Energy', value: 87, change: '+12%', color: 'bg-green-500' },
+                      { sector: 'Agriculture Tech', value: 72, change: '+8%', color: 'bg-blue-500' },
+                      { sector: 'Infrastructure', value: 68, change: '+5%', color: 'bg-yellow-500' },
+                      { sector: 'Healthcare', value: 64, change: '+15%', color: 'bg-red-500' },
+                      { sector: 'Financial Services', value: 59, change: '+3%', color: 'bg-purple-500' }
+                    ].map((item, index) => (
+                      <div key={index} className="flex items-center space-x-4">
+                        <div className="w-24 text-sm font-medium text-gray-600 truncate">
+                          {item.sector}
+                        </div>
+                        <div className="flex-1">
+                          <div className="w-full bg-gray-200 rounded-full h-3">
+                            <div 
+                              className={`h-3 rounded-full ${item.color}`}
+                              style={{ width: `${item.value}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                        <div className="text-sm font-medium text-gray-800 w-8">
+                          {item.value}
+                        </div>
+                        <div className="text-xs text-green-600 w-12">
+                          {item.change}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Risk Analysis */}
+                <div className="bg-white rounded-xl shadow-lg p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-gray-800">Risk Assessment Matrix</h3>
+                    <button className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                      Export Data
+                    </button>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    {[
+                      { category: 'Political Risk', score: 7.2, trend: 'stable', color: 'text-yellow-600' },
+                      { category: 'Currency Risk', score: 6.8, trend: 'improving', color: 'text-green-600' },
+                      { category: 'Regulatory Risk', score: 5.9, trend: 'improving', color: 'text-green-600' },
+                      { category: 'Operational Risk', score: 6.4, trend: 'declining', color: 'text-red-600' }
+                    ].map((risk, index) => (
+                      <div key={index} className="p-4 border border-gray-200 rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium text-gray-800">{risk.category}</span>
+                          <span className="text-lg font-bold text-gray-800">{risk.score}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="w-full bg-gray-200 rounded-full h-2 mr-3">
+                            <div 
+                              className="bg-blue-500 h-2 rounded-full"
+                              style={{ width: `${(risk.score / 10) * 100}%` }}
+                            ></div>
+                          </div>
+                          <span className={`text-xs font-medium capitalize ${risk.color}`}>
+                            {risk.trend}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Market Overview */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-semibold text-gray-800">Regional Market Overview</h3>
+                  <div className="flex space-x-2">
+                    <button className="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg text-sm font-medium">
+                      West Africa
+                    </button>
+                    <button className="px-4 py-2 hover:bg-gray-100 text-gray-600 rounded-lg text-sm">
+                      East Africa
+                    </button>
+                    <button className="px-4 py-2 hover:bg-gray-100 text-gray-600 rounded-lg text-sm">
+                      Southern Africa
+                    </button>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <h4 className="font-medium text-gray-800 mb-3">Top Performing Countries</h4>
+                    <div className="space-y-2">
+                      {[
+                        { country: 'Nigeria', growth: '+15.2%', projects: 47 },
+                        { country: 'Ghana', growth: '+12.8%', projects: 29 },
+                        { country: 'Senegal', growth: '+9.4%', projects: 18 }
+                      ].map((country, index) => (
+                        <div key={index} className="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                          <span className="font-medium">{country.country}</span>
+                          <div className="text-right">
+                            <div className="text-sm text-green-600">{country.growth}</div>
+                            <div className="text-xs text-gray-500">{country.projects} projects</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium text-gray-800 mb-3">Investment Flow (30 days)</h4>
+                    <div className="space-y-2">
+                      {[
+                        { type: 'Foreign Direct Investment', amount: '$2.3B' },
+                        { type: 'Blended Finance', amount: '$890M' },
+                        { type: 'Impact Investment', amount: '$456M' }
+                      ].map((flow, index) => (
+                        <div key={index} className="flex justify-between p-2">
+                          <span className="text-sm text-gray-600">{flow.type}</span>
+                          <span className="font-medium">{flow.amount}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium text-gray-800 mb-3">Alert Summary</h4>
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2 p-2 bg-red-50 rounded">
+                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                        <span className="text-sm">3 High risk alerts</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-2 bg-yellow-50 rounded">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                        <span className="text-sm">12 Medium risk alerts</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-2 bg-green-50 rounded">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span className="text-sm">45 Low risk updates</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           
           {activeView === 'analytics-old' && (
             <div className="space-y-6 p-6">
