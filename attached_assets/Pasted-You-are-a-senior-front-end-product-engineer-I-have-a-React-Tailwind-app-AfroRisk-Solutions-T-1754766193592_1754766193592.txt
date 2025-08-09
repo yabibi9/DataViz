@@ -1,0 +1,140 @@
+You are a senior front‑end + product engineer. I have a React + Tailwind app (AfroRisk Solutions). The UI looks good but **most tiles, buttons, and icons do not do anything**. I need you to wire up **meaningful interactions, drilldowns, and routes** so the experience feels complete.
+
+############################################
+# A) CURRENT GAPS (PLEASE FIX)
+############################################
+- The stat tiles on the Data & Analytics dashboard (e.g., “Active Projects”, “Total Investment”, “Risk Index”, “Countries”) are not clickable.
+- On Project Marketplace, “View Details” opens a minimal modal; it needs deep content (tabs, charts, docs, actions).
+- Many chips/tags (e.g., “Investment Ready”, “Blended Finance”, sector chips) don’t filter the grid.
+- “Export Data” buttons don’t export.
+- Live/Offline badge doesn’t change behavior or show last update.
+- Buttons (Express Interest, Download Details, etc.) are inert.
+
+############################################
+# B) WHAT TO BUILD (INTERACTION & NAV)
+############################################
+1) **Routing & Deep Links** (React Router)
+   - Routes: 
+     /projects, /projects/:id, /analytics, /reports
+   - Clicking dashboard tiles should **navigate with filters** via URL query params:
+     - Active Projects tile → /projects?status=active
+     - Countries tile → /projects?country=All (open country filter drawer)
+     - Sector bars (in Sector Performance) → /projects?sector=<sector>
+     - Risk Index card → /analytics?panel=risk
+   - Use `useSearchParams` to read & apply filters so links are shareable.
+
+2) **Reusable, Clickable StatTile**
+   - Build `<StatTile icon title value subtitle onClick />`.
+   - Show hover states and a pointer cursor; call `onClick` to navigate.
+
+3) **Project Details: Full Drilldown**
+   Replace the basic modal with a **page or large modal with tabs**:
+   - Tabs: Overview | Financials | Risk | Impact | Logistics | Documents | Timeline | Stakeholders
+   - Overview: key metrics, map (country), readiness bar, badges.
+   - Financials: expected return distribution (chart), capital stack table, sensitivity toggles.
+   - Risk: political/currency/regulatory/operational scores with sparklines.
+   - Impact: SDG tags + KPI grid.
+   - Logistics: port/route info and ETA cards.
+   - Documents: list with Download buttons.
+   - Timeline: milestones with dates & statuses.
+   - Action bar: **Express Interest**, **Bookmark**, **Share**, **Download PDF/CSV**.
+   - Add skeleton loaders, error states, and toasts.
+
+4) **Marketplace Filters & Sorting**
+   - Wire chips (“Investment Ready”, “Blended Finance”, etc.) to filters.
+   - Add sorting (return %, risk rating, readiness, amount).
+   - Paginate or virtualize long lists.
+   - Persist filters to URL.
+
+5) **Exports**
+   - Add a generic `<DownloadButtons>` component: CSV/XLSX (SheetJS) and PDF (pdfmake) for:
+     - Project list (current filters)
+     - Analytics tables (risk, sector index)
+   - Hook “Export Data” button on Analytics to this component.
+
+6) **Live Data Indicators**
+   - Add `lastUpdated` timestamps to tiles.
+   - Toggle LIVE/OFFLINE badge: when offline, pause auto‑refresh and show a tooltip.
+   - Use setInterval (or react‑query refetchInterval) to refresh metrics; show a mini toast “Data refreshed”.
+
+7) **Toasts, Loaders, Empty States**
+   - Global toaster for success/error.
+   - Skeleton components for list cards and detail tabs.
+   - Friendly empty states with “Clear filters” button.
+
+############################################
+# C) STATE & DATA (LIGHTWEIGHT)
+############################################
+- Introduce **react‑query** (or SWR) for fetching `/api/projects`, `/api/projects/:id`, `/api/metrics/*`.
+- If backend isn’t present, create `src/services/mock.ts` with async mocks and **1–2 second** simulated latency.
+- Store global UI state (filters, bookmarks) with Zustand or context.
+
+############################################
+# D) CODE TASKS (DO THESE NOW)
+############################################
+1) Install react-router, react-query, sheetjs, pdfmake.
+2) Create routes and a `useProjectsQuery(params)` hook.
+3) Build `<StatTile />` and wire the four dashboard tiles to navigate with params.
+4) Replace current Project “View Details” with the new detailed page/modal and tabs.
+5) Wire sector bars and filter chips to update URL + refetch.
+6) Implement `<DownloadButtons>` and attach to Analytics and Marketplace.
+7) Add skeletons, toasts, and error boundaries.
+8) Add a “LIVE” dot + last updated on tiles; demo refresh interval.
+
+############################################
+# E) ACCEPTANCE CRITERIA
+############################################
+- Clicking “Active Projects” navigates to `/projects?status=active` and applies the filter.
+- Clicking a sector bar opens `/projects?sector=<sector>` with correct results.
+- “View Details” opens a rich drilldown with tabs and charts; “Express Interest” shows a success toast and records an event; “Download Details” exports a PDF/CSV.
+- “Export Data” on Analytics downloads a CSV/XLSX of visible metrics.
+- LIVE/OFFLINE changes behavior: auto‑refresh on live, paused on offline with tooltip.
+- All filters are reflected in the URL, survive reload, and can be shared.
+- Skeletons appear while loading; empty states show a clear‑filters CTA.
+
+############################################
+# F) EXAMPLE SNIPPETS (PLEASE ADAPT)
+############################################
+# 1. Stat tile with click
+<StatTile
+  icon={<Target />}
+  title="Active Projects"
+  value={247}
+  subtitle="+12% vs last month"
+  onClick={() => navigate('/projects?status=active')}
+/>
+
+# 2. Router setup
+<Routes>
+  <Route path="/" element={<Analytics />} />
+  <Route path="/projects" element={<ProjectsList />} />
+  <Route path="/projects/:id" element={<ProjectDetails />} />
+  <Route path="/analytics" element={<Analytics />} />
+</Routes>
+
+# 3. Read filters from URL
+const [params] = useSearchParams();
+const filters = {
+  country: params.get('country') ?? 'All',
+  sector: params.get('sector') ?? 'All',
+  status: params.get('status') ?? 'All',
+};
+const { data, isLoading } = useProjectsQuery(filters);
+
+# 4. Download buttons (CSV/PDF)
+<DownloadButtons
+  csvFilename="projects.csv"
+  getCsvRows={() => visibleProjects.map(p => ({ id: p.id, title: p.title, country: p.country, sector: p.sector }))}
+  pdfTitle="Projects Summary"
+/>
+
+# 5. Tabs in detail view
+<Tabs tabs={['Overview','Financials','Risk','Impact','Documents','Timeline','Stakeholders']} />
+
+############################################
+# G) DELIVERABLES
+############################################
+- Updated components and routes with working interactions.
+- New reusable components: StatTile, DownloadButtons, Tabs, Skeletons.
+- README: how to run, where mocks live, which routes support deep links.
+- Keep the app runnable in Replit at every step; paste changed files and explain key decisions.
