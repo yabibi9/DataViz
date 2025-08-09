@@ -95,7 +95,7 @@ export default function Marketplace() {
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          {projects?.map((project: Project) => (
+          {(projects as Project[] | undefined)?.map((project: Project) => (
             <ProjectCard 
               key={project.id} 
               project={project} 
@@ -104,7 +104,7 @@ export default function Marketplace() {
           ))}
         </div>
 
-        {!projects?.length && (
+        {!(projects as Project[] | undefined)?.length && (
           <div className="text-center py-12">
             <div className="text-gray-500 text-lg">No projects found matching your criteria.</div>
             <div className="text-gray-400 text-sm mt-2">Try adjusting your search or filters.</div>

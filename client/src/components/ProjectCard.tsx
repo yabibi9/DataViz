@@ -103,10 +103,11 @@ export default function ProjectCard({ project, onViewDetails }: ProjectCardProps
         <div className="border-t border-gray-200 pt-4">
           <h4 className="font-semibold text-gray-800 mb-2">Impact Metrics</h4>
           <div className="grid grid-cols-1 gap-2">
-            {Object.entries(project.impact).map(([key, value]) => (
+            {project.impact && typeof project.impact === 'object' && 
+             Object.entries(project.impact as Record<string, any>).map(([key, value]) => (
               <div key={key} className="flex justify-between text-sm">
-                <span className="text-gray-600 capitalize">{key}:</span>
-                <span className="font-medium">{value}</span>
+                <span className="text-gray-600 capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}:</span>
+                <span className="font-medium">{String(value)}</span>
               </div>
             ))}
           </div>

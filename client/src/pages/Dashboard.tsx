@@ -17,7 +17,7 @@ export default function Dashboard() {
     queryKey: ["/api/projects"],
   });
 
-  const featuredProjects = projects?.filter((p: Project) => p.stage === "Investment Ready") || [];
+  const featuredProjects = (projects as Project[] | undefined)?.filter((p: Project) => p.stage === "Investment Ready") || [];
 
   const handleViewDetails = (project: Project) => {
     console.log("View project details:", project);
@@ -34,7 +34,7 @@ export default function Dashboard() {
               <Target size={32} />
               <span className="text-blue-200 text-sm">Active Projects</span>
             </div>
-            <div className="text-3xl font-bold mb-2">{marketData?.totalProjects || 0}</div>
+            <div className="text-3xl font-bold mb-2">{(marketData as any)?.totalProjects || 0}</div>
             <div className="text-blue-200">Investment opportunities</div>
           </div>
 
@@ -43,7 +43,7 @@ export default function Dashboard() {
               <DollarSign size={32} />
               <span className="text-green-200 text-sm">Total Capital</span>
             </div>
-            <div className="text-3xl font-bold mb-2">{marketData?.totalFunding || "$0"}</div>
+            <div className="text-3xl font-bold mb-2">{(marketData as any)?.totalFunding || "$0"}</div>
             <div className="text-green-200">Funding facilitated</div>
           </div>
 
@@ -52,7 +52,7 @@ export default function Dashboard() {
               <Shield size={32} />
               <span className="text-purple-200 text-sm">Risk Reduction</span>
             </div>
-            <div className="text-3xl font-bold mb-2">{marketData?.avgRiskReduction || "0%"}</div>
+            <div className="text-3xl font-bold mb-2">{(marketData as any)?.avgRiskReduction || "0%"}</div>
             <div className="text-purple-200">Average improvement</div>
           </div>
 
@@ -61,7 +61,7 @@ export default function Dashboard() {
               <Users size={32} />
               <span className="text-yellow-200 text-sm">Network</span>
             </div>
-            <div className="text-3xl font-bold mb-2">{marketData?.investorNetwork || 0}</div>
+            <div className="text-3xl font-bold mb-2">{(marketData as any)?.investorNetwork || 0}</div>
             <div className="text-yellow-200">Active investors</div>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default function Dashboard() {
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {riskMetrics?.map((metric: any) => (
+            {(riskMetrics as any[])?.map((metric: any) => (
               <RiskMetricCard key={metric.category} metric={metric} />
             ))}
           </div>

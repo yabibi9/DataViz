@@ -110,7 +110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalFunding: `$${(totalFunding / 1000).toFixed(1)}B`,
         avgRiskReduction: "35%",
         successfulMatches: 89,
-        countriesActive: [...new Set(projects.map(p => p.country))].length,
+        countriesActive: Array.from(new Set(projects.map(p => p.country))).length,
         investorNetwork: 1450
       };
       

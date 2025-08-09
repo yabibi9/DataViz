@@ -155,7 +155,12 @@ export class MemStorage implements IStorage {
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id, createdAt: new Date() };
+    const user: User = { 
+      ...insertUser, 
+      id, 
+      createdAt: new Date(),
+      userType: insertUser.userType || "investor"
+    };
     this.users.set(id, user);
     return user;
   }
@@ -170,7 +175,15 @@ export class MemStorage implements IStorage {
 
   async createProject(insertProject: InsertProject): Promise<Project> {
     const id = randomUUID();
-    const project: Project = { ...insertProject, id, createdAt: new Date() };
+    const project: Project = { 
+      ...insertProject, 
+      id, 
+      createdAt: new Date(),
+      progress: insertProject.progress || 0,
+      status: insertProject.status || "Under Review",
+      description: insertProject.description || null,
+      blendedFinance: insertProject.blendedFinance || null
+    };
     this.projects.set(id, project);
     return project;
   }
@@ -230,7 +243,8 @@ export class MemStorage implements IStorage {
     const investment: PortfolioInvestment = { 
       ...insertInvestment, 
       id, 
-      investmentDate: new Date() 
+      investmentDate: new Date(),
+      status: insertInvestment.status || "active"
     };
     this.portfolioInvestments.set(id, investment);
     return investment;
