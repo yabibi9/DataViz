@@ -660,17 +660,535 @@ const AfroRiskApp = () => {
             </div>
           )}
 
-          {/* Other views content would go here... */}
-          {activeView !== 'dashboard' && activeView !== 'projects' && activeView !== 'analytics' && (
-            <div className="p-6">
+          {activeView === 'portfolio' && (
+            <div className="space-y-6 p-6">
+              {/* Portfolio Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="bg-gradient-to-br from-green-500 to-green-700 rounded-xl p-6 text-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <PieChart size={32} />
+                    <span className="text-green-200 text-sm">Total Portfolio</span>
+                  </div>
+                  <div className="text-3xl font-bold mb-2">$2.8M</div>
+                  <div className="text-green-200">Invested capital</div>
+                </div>
+                <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl p-6 text-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <TrendingUp size={32} />
+                    <span className="text-blue-200 text-sm">Total Returns</span>
+                  </div>
+                  <div className="text-3xl font-bold mb-2">+18.4%</div>
+                  <div className="text-blue-200">Average return</div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl p-6 text-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <Target size={32} />
+                    <span className="text-purple-200 text-sm">Active Projects</span>
+                  </div>
+                  <div className="text-3xl font-bold mb-2">7</div>
+                  <div className="text-purple-200">Current investments</div>
+                </div>
+                <div className="bg-gradient-to-br from-orange-500 to-orange-700 rounded-xl p-6 text-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <Shield size={32} />
+                    <span className="text-orange-200 text-sm">Risk Score</span>
+                  </div>
+                  <div className="text-3xl font-bold mb-2">B+</div>
+                  <div className="text-orange-200">Portfolio average</div>
+                </div>
+              </div>
+
+              {/* Portfolio Breakdown */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="bg-white rounded-xl shadow-lg p-6">
+                  <h3 className="text-xl font-bold text-gray-800 mb-6">Portfolio Allocation</h3>
+                  <div className="space-y-4">
+                    {[
+                      { sector: 'Renewable Energy', amount: '$1.2M', percentage: 43, color: 'bg-green-500' },
+                      { sector: 'Agriculture', amount: '$680K', percentage: 24, color: 'bg-blue-500' },
+                      { sector: 'Infrastructure', amount: '$540K', percentage: 19, color: 'bg-purple-500' },
+                      { sector: 'Technology', amount: '$380K', percentage: 14, color: 'bg-orange-500' }
+                    ].map((item) => (
+                      <div key={item.sector} className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-800">{item.sector}</span>
+                          <div className="text-right">
+                            <span className="font-bold text-gray-800">{item.amount}</span>
+                            <span className="text-sm text-gray-600 ml-2">({item.percentage}%)</span>
+                          </div>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-3">
+                          <div 
+                            className={`${item.color} h-3 rounded-full transition-all duration-300`}
+                            style={{ width: `${item.percentage}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-lg p-6">
+                  <h3 className="text-xl font-bold text-gray-800 mb-6">Geographic Distribution</h3>
+                  <div className="space-y-4">
+                    {[
+                      { country: 'Ghana', flag: '🇬🇭', amount: '$890K', projects: 2 },
+                      { country: 'Kenya', flag: '🇰🇪', amount: '$750K', projects: 2 },
+                      { country: 'Nigeria', flag: '🇳🇬', amount: '$640K', projects: 2 },
+                      { country: 'Rwanda', flag: '🇷🇼', amount: '$520K', projects: 1 }
+                    ].map((item) => (
+                      <div key={item.country} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div className="flex items-center">
+                          <span className="text-2xl mr-3">{item.flag}</span>
+                          <div>
+                            <div className="font-medium text-gray-800">{item.country}</div>
+                            <div className="text-sm text-gray-600">{item.projects} projects</div>
+                          </div>
+                        </div>
+                        <div className="font-bold text-gray-800">{item.amount}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Active Investments */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-800 mb-6">Active Investments</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-gray-200">
+                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Project</th>
+                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Investment</th>
+                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Current Value</th>
+                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Return</th>
+                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        { name: 'Ghana Solar Farm', investment: '$450K', value: '$534K', return: '+18.7%', status: 'Active' },
+                        { name: 'Kenya AgriTech', investment: '$320K', value: '$371K', return: '+15.9%', status: 'Active' },
+                        { name: 'Nigeria Logistics', investment: '$280K', value: '$315K', return: '+12.5%', status: 'Active' },
+                        { name: 'Rwanda Digital Hub', investment: '$250K', value: '$298K', return: '+19.2%', status: 'Active' },
+                        { name: 'Ghana Water Project', investment: '$190K', value: '$203K', return: '+6.8%', status: 'Monitoring' },
+                        { name: 'Kenya Coffee Supply', investment: '$160K', value: '$184K', return: '+15.0%', status: 'Active' },
+                        { name: 'Nigeria Fintech', investment: '$130K', value: '$165K', return: '+26.9%', status: 'Performing' }
+                      ].map((investment, index) => (
+                        <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
+                          <td className="py-4 px-4 font-medium text-gray-800">{investment.name}</td>
+                          <td className="py-4 px-4 text-gray-600">{investment.investment}</td>
+                          <td className="py-4 px-4 font-medium text-gray-800">{investment.value}</td>
+                          <td className="py-4 px-4">
+                            <span className={`font-medium ${
+                              investment.return.startsWith('+') ? 'text-green-600' : 'text-red-600'
+                            }`}>
+                              {investment.return}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                              investment.status === 'Active' ? 'bg-green-100 text-green-800' :
+                              investment.status === 'Performing' ? 'bg-blue-100 text-blue-800' :
+                              'bg-yellow-100 text-yellow-800'
+                            }`}>
+                              {investment.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeView === 'reports' && (
+            <div className="space-y-6 p-6">
+              {/* Report Generation */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-xl font-bold text-gray-800">Investment Reports</h3>
+                  <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                    <Plus size={16} className="mr-2" />
+                    Generate Report
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                  <div className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer">
+                    <div className="flex items-center mb-3">
+                      <FileText className="text-blue-600 mr-3" size={24} />
+                      <h4 className="font-semibold text-gray-800">Portfolio Summary</h4>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-4">Comprehensive overview of all investments and performance metrics</p>
+                    <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">Generate →</button>
+                  </div>
+
+                  <div className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer">
+                    <div className="flex items-center mb-3">
+                      <BarChart3 className="text-green-600 mr-3" size={24} />
+                      <h4 className="font-semibold text-gray-800">Risk Analysis</h4>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-4">Detailed risk assessment across portfolio and individual projects</p>
+                    <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">Generate →</button>
+                  </div>
+
+                  <div className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer">
+                    <div className="flex items-center mb-3">
+                      <Globe className="text-purple-600 mr-3" size={24} />
+                      <h4 className="font-semibold text-gray-800">Impact Report</h4>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-4">Social and environmental impact metrics of African investments</p>
+                    <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">Generate →</button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recent Reports */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-800 mb-6">Recent Reports</h3>
+                <div className="space-y-4">
+                  {[
+                    {
+                      title: 'Q4 2024 Portfolio Performance Report',
+                      type: 'Portfolio Summary',
+                      date: 'Dec 31, 2024',
+                      size: '2.4 MB',
+                      status: 'Ready'
+                    },
+                    {
+                      title: 'African Market Risk Analysis - December 2024',
+                      type: 'Risk Analysis',
+                      date: 'Dec 28, 2024',
+                      size: '1.8 MB',
+                      status: 'Ready'
+                    },
+                    {
+                      title: 'Ghana Solar Farm Impact Assessment',
+                      type: 'Impact Report',
+                      date: 'Dec 25, 2024',
+                      size: '3.2 MB',
+                      status: 'Ready'
+                    },
+                    {
+                      title: 'East Africa Investment Opportunities',
+                      type: 'Market Analysis',
+                      date: 'Dec 20, 2024',
+                      size: '4.1 MB',
+                      status: 'Processing'
+                    },
+                    {
+                      title: 'Regulatory Changes Impact - Nigeria',
+                      type: 'Regulatory Report',
+                      date: 'Dec 18, 2024',
+                      size: '1.2 MB',
+                      status: 'Ready'
+                    }
+                  ].map((report, index) => (
+                    <div key={index} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                      <div className="flex items-center">
+                        <FileText className="text-gray-400 mr-4" size={20} />
+                        <div>
+                          <h4 className="font-medium text-gray-800">{report.title}</h4>
+                          <div className="flex items-center text-sm text-gray-600">
+                            <span>{report.type}</span>
+                            <span className="mx-2">•</span>
+                            <span>{report.date}</span>
+                            <span className="mx-2">•</span>
+                            <span>{report.size}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                          report.status === 'Ready' ? 'bg-green-100 text-green-800' :
+                          report.status === 'Processing' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-gray-100 text-gray-800'
+                        }`}>
+                          {report.status}
+                        </span>
+                        {report.status === 'Ready' && (
+                          <button className="text-blue-600 hover:text-blue-800 p-2">
+                            <Download size={16} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Custom Report Builder */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-800 mb-6">Custom Report Builder</h3>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Report Type</label>
+                      <select className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Select report type</option>
+                        <option value="portfolio">Portfolio Performance</option>
+                        <option value="risk">Risk Analysis</option>
+                        <option value="impact">Impact Assessment</option>
+                        <option value="market">Market Analysis</option>
+                        <option value="regulatory">Regulatory Update</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Time Period</label>
+                      <select className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="q4-2024">Q4 2024</option>
+                        <option value="2024">Full Year 2024</option>
+                        <option value="ytd">Year to Date</option>
+                        <option value="custom">Custom Range</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Include Projects</label>
+                      <div className="space-y-2">
+                        {['Ghana Solar Farm', 'Kenya AgriTech', 'Nigeria Logistics', 'Rwanda Digital Hub'].map((project) => (
+                          <label key={project} className="flex items-center">
+                            <input type="checkbox" className="mr-2" defaultChecked />
+                            <span className="text-sm text-gray-700">{project}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Output Format</label>
+                      <div className="space-y-2">
+                        {['PDF Report', 'Excel Spreadsheet', 'PowerPoint Presentation'].map((format) => (
+                          <label key={format} className="flex items-center">
+                            <input type="radio" name="format" className="mr-2" defaultChecked={format === 'PDF Report'} />
+                            <span className="text-sm text-gray-700">{format}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Additional Metrics</label>
+                      <div className="space-y-2">
+                        {['ESG Impact Scores', 'Currency Hedging Analysis', 'Political Risk Assessment', 'Comparative Benchmarks'].map((metric) => (
+                          <label key={metric} className="flex items-center">
+                            <input type="checkbox" className="mr-2" />
+                            <span className="text-sm text-gray-700">{metric}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                      Generate Custom Report
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeView === 'blended' && (
+            <div className="space-y-6 p-6">
+              {/* Blended Finance Overview */}
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-6 text-white">
+                <h2 className="text-2xl font-bold mb-4">Blended Finance Structuring Engine</h2>
+                <p className="text-indigo-100 mb-6">
+                  Optimize capital structure by combining concessional and commercial funding to reduce risk and cost of capital
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-white bg-opacity-20 rounded-lg p-4">
+                    <div className="text-2xl font-bold">$2.8B</div>
+                    <div className="text-indigo-200">Blended Capital Facilitated</div>
+                  </div>
+                  <div className="bg-white bg-opacity-20 rounded-lg p-4">
+                    <div className="text-2xl font-bold">156</div>
+                    <div className="text-indigo-200">Structured Deals</div>
+                  </div>
+                  <div className="bg-white bg-opacity-20 rounded-lg p-4">
+                    <div className="text-2xl font-bold">4.2%</div>
+                    <div className="text-indigo-200">Avg. Cost Reduction</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Deal Structuring Tool */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-800 mb-6">Deal Structuring Simulator</h3>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div className="space-y-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Total Project Value</label>
+                      <input
+                        type="text"
+                        placeholder="$50,000,000"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Concessional Capital (%)</label>
+                      <input
+                        type="range"
+                        min="0"
+                        max="50"
+                        defaultValue="25"
+                        className="w-full"
+                      />
+                      <div className="flex justify-between text-sm text-gray-600 mt-1">
+                        <span>0%</span>
+                        <span>25%</span>
+                        <span>50%</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Sector</label>
+                      <select className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Select a sector</option>
+                        <option value="renewable-energy">Renewable Energy</option>
+                        <option value="agriculture">Agriculture</option>
+                        <option value="infrastructure">Infrastructure</option>
+                        <option value="technology">Technology</option>
+                        <option value="healthcare">Healthcare</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
+                      <select className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Select a country</option>
+                        <option value="ghana">Ghana</option>
+                        <option value="kenya">Kenya</option>
+                        <option value="nigeria">Nigeria</option>
+                        <option value="rwanda">Rwanda</option>
+                        <option value="south-africa">South Africa</option>
+                      </select>
+                    </div>
+
+                    <button className="w-full bg-blue-600 text-white font-medium py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                      Run Simulation
+                    </button>
+                  </div>
+
+                  <div className="bg-gray-50 rounded-lg p-6">
+                    <h4 className="font-bold text-gray-800 mb-4">Simulation Results</h4>
+                    <div className="space-y-4">
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Commercial Capital:</span>
+                        <span className="font-medium">$37.5M (75%)</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Concessional Capital:</span>
+                        <span className="font-medium">$12.5M (25%)</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Blended Cost of Capital:</span>
+                        <span className="font-medium text-green-600">8.4%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Risk Reduction:</span>
+                        <span className="font-medium text-green-600">-2.1%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Expected IRR:</span>
+                        <span className="font-medium text-green-600">14.2%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeView === 'network' && (
+            <div className="space-y-6 p-6">
+              {/* Network Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl p-6 text-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <Users size={32} />
+                    <span className="text-blue-200 text-sm">Total Network</span>
+                  </div>
+                  <div className="text-3xl font-bold mb-2">1,450</div>
+                  <div className="text-blue-200">Active investors</div>
+                </div>
+                <div className="bg-gradient-to-br from-green-500 to-green-700 rounded-xl p-6 text-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <Target size={32} />
+                    <span className="text-green-200 text-sm">Connections</span>
+                  </div>
+                  <div className="text-3xl font-bold mb-2">247</div>
+                  <div className="text-green-200">Your network</div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl p-6 text-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <DollarSign size={32} />
+                    <span className="text-purple-200 text-sm">Co-investments</span>
+                  </div>
+                  <div className="text-3xl font-bold mb-2">23</div>
+                  <div className="text-purple-200">Joint ventures</div>
+                </div>
+                <div className="bg-gradient-to-br from-orange-500 to-orange-700 rounded-xl p-6 text-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <Globe size={32} />
+                    <span className="text-orange-200 text-sm">Countries</span>
+                  </div>
+                  <div className="text-3xl font-bold mb-2">25</div>
+                  <div className="text-orange-200">Active markets</div>
+                </div>
+              </div>
+
+              {/* Top Investors */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-800 mb-6">Leading African Investment Partners</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {[
+                    { name: 'AfricInvest', type: 'Private Equity', focus: 'Pan-African', aum: '$1.2B', projects: 45 },
+                    { name: 'Development Bank of Southern Africa', type: 'DFI', focus: 'Infrastructure', aum: '$8.5B', projects: 120 },
+                    { name: 'Helios Investment Partners', type: 'Private Equity', focus: 'Growth Capital', aum: '$3.8B', projects: 67 },
+                    { name: 'CDC Group', type: 'DFI', focus: 'Impact', aum: '$7.2B', projects: 89 },
+                    { name: 'Actis', type: 'Private Equity', focus: 'Infrastructure & Energy', aum: '$13B', projects: 156 },
+                    { name: 'TLG Capital', type: 'Private Equity', focus: 'Consumer & Tech', aum: '$800M', projects: 34 }
+                  ].map((investor, index) => (
+                    <div key={index} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <div className="flex items-start justify-between mb-3">
+                        <div>
+                          <h4 className="font-bold text-gray-800">{investor.name}</h4>
+                          <p className="text-sm text-gray-600">{investor.type} • {investor.focus}</p>
+                        </div>
+                        <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                          Connect
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <span className="text-gray-600">AUM:</span>
+                          <span className="font-medium ml-1">{investor.aum}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-600">Projects:</span>
+                          <span className="font-medium ml-1">{investor.projects}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="bg-white rounded-xl shadow-lg p-8 text-center">
                 <div className="text-gray-400 mb-4">
-                  <FileText size={48} className="mx-auto" />
+                  <Users size={48} className="mx-auto" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
-                  {views.find(v => v.id === activeView)?.name || 'Page'}
-                </h3>
-                <p className="text-gray-600">This section is under development.</p>
+                <h3 className="text-xl font-bold text-gray-800 mb-2">Investor Network</h3>
+                <p className="text-gray-600">Connect with leading investors across Africa for co-investment opportunities.</p>
               </div>
             </div>
           )}
