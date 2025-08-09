@@ -143,9 +143,27 @@ const riskMetrics = {
   operational: { score: 7.5, trend: "stable", change: "+0.1" }
 };
 
+interface Project {
+  id: number;
+  title: string;
+  sector: string;
+  country: string;
+  fundingRequired: string;
+  stage: string;
+  riskRating: string;
+  expectedReturn: string;
+  timeline: string;
+  blendedFinance: boolean;
+  impact: Record<string, string>;
+  progress: number;
+  icon: string;
+  status: string;
+  description: string;
+}
+
 const AfroRiskApp = () => {
   const [activeView, setActiveView] = useState('dashboard');
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedCountry, setSelectedCountry] = useState('all');
   const [selectedSector, setSelectedSector] = useState('all');
   const [userType] = useState('investor'); // Can be 'investor', 'developer', 'analyst'
@@ -590,7 +608,268 @@ const AfroRiskApp = () => {
                 </div>
               </div>
 
-              {/* Sector and Country Analysis */}
+              {/* Comprehensive Sector-Specific Data */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h4 className="font-bold text-gray-800 mb-4 flex items-center">
+                  <Factory className="mr-2 text-blue-600" size={20} />
+                  Sector-Specific Intelligence Dashboard
+                </h4>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  {/* Energy Sector Deep Dive */}
+                  <div className="space-y-6">
+                    <div className="border-l-4 border-yellow-500 pl-4">
+                      <h5 className="font-bold text-gray-800 mb-3 flex items-center">
+                        <Sun className="mr-2 text-yellow-600" size={18} />
+                        Energy Sector Analytics
+                      </h5>
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center p-2 bg-yellow-50 rounded">
+                          <span className="text-sm font-medium">Solar Capacity Growth</span>
+                          <span className="text-yellow-700 font-bold">+45% YoY</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-yellow-50 rounded">
+                          <span className="text-sm font-medium">Grid Connection Rate</span>
+                          <span className="text-yellow-700 font-bold">68% (Up 8%)</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-yellow-50 rounded">
+                          <span className="text-sm font-medium">Avg. PPAs Duration</span>
+                          <span className="text-yellow-700 font-bold">15 years</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-yellow-50 rounded">
+                          <span className="text-sm font-medium">Feed-in Tariff Rate</span>
+                          <span className="text-yellow-700 font-bold">$0.08/kWh</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Agriculture Sector Deep Dive */}
+                    <div className="border-l-4 border-green-500 pl-4">
+                      <h5 className="font-bold text-gray-800 mb-3 flex items-center">
+                        <Leaf className="mr-2 text-green-600" size={18} />
+                        Agriculture Sector Analytics
+                      </h5>
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center p-2 bg-green-50 rounded">
+                          <span className="text-sm font-medium">Crop Yield Improvement</span>
+                          <span className="text-green-700 font-bold">+23% (Tech-enabled)</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-green-50 rounded">
+                          <span className="text-sm font-medium">Post-Harvest Loss</span>
+                          <span className="text-green-700 font-bold">18% (Down 7%)</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-green-50 rounded">
+                          <span className="text-sm font-medium">Smallholder Access</span>
+                          <span className="text-green-700 font-bold">72% have credit</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-green-50 rounded">
+                          <span className="text-sm font-medium">Export Value Growth</span>
+                          <span className="text-green-700 font-bold">+31% (Processed goods)</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    {/* Logistics Sector Deep Dive */}
+                    <div className="border-l-4 border-purple-500 pl-4">
+                      <h5 className="font-bold text-gray-800 mb-3 flex items-center">
+                        <Truck className="mr-2 text-purple-600" size={18} />
+                        Logistics & Infrastructure Analytics
+                      </h5>
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center p-2 bg-purple-50 rounded">
+                          <span className="text-sm font-medium">Cargo Volume Growth</span>
+                          <span className="text-purple-700 font-bold">+18% YoY</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-purple-50 rounded">
+                          <span className="text-sm font-medium">Port Efficiency Index</span>
+                          <span className="text-purple-700 font-bold">7.2/10 (Up 0.8)</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-purple-50 rounded">
+                          <span className="text-sm font-medium">Road Network Quality</span>
+                          <span className="text-purple-700 font-bold">65% paved</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-purple-50 rounded">
+                          <span className="text-sm font-medium">Last-Mile Delivery</span>
+                          <span className="text-purple-700 font-bold">2.3 days avg</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Technology Sector Deep Dive */}
+                    <div className="border-l-4 border-blue-500 pl-4">
+                      <h5 className="font-bold text-gray-800 mb-3 flex items-center">
+                        <Building className="mr-2 text-blue-600" size={18} />
+                        Technology Sector Analytics
+                      </h5>
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center p-2 bg-blue-50 rounded">
+                          <span className="text-sm font-medium">Mobile Money Users</span>
+                          <span className="text-blue-700 font-bold">78% population</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-blue-50 rounded">
+                          <span className="text-sm font-medium">Internet Penetration</span>
+                          <span className="text-blue-700 font-bold">52% (Up 12%)</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-blue-50 rounded">
+                          <span className="text-sm font-medium">Fintech Investment</span>
+                          <span className="text-blue-700 font-bold">$2.4B (Up 67%)</span>
+                        </div>
+                        <div className="flex justify-between items-center p-2 bg-blue-50 rounded">
+                          <span className="text-sm font-medium">5G Coverage</span>
+                          <span className="text-blue-700 font-bold">23% major cities</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Policy and Regulatory Tracker */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h4 className="font-bold text-gray-800 mb-4 flex items-center">
+                  <FileText className="mr-2 text-red-600" size={20} />
+                  Policy & Regulatory Intelligence Tracker
+                </h4>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="space-y-4">
+                    <h5 className="font-semibold text-gray-800 border-b pb-2">Recent Policy Changes</h5>
+                    {[
+                      { country: 'Nigeria', policy: 'New FX Unification Policy', impact: 'High', date: 'Dec 2024', sector: 'Financial' },
+                      { country: 'Kenya', policy: 'Affordable Housing Act 2024', impact: 'High', date: 'Nov 2024', sector: 'Real Estate' },
+                      { country: 'Ghana', policy: 'Domestic Debt Exchange Program', impact: 'Medium', date: 'Oct 2024', sector: 'Financial' },
+                      { country: 'Rwanda', policy: 'Digital Economy Strategy 2024-2030', impact: 'High', date: 'Sep 2024', sector: 'Technology' }
+                    ].map((item, index) => (
+                      <div key={index} className="border-l-4 border-red-500 pl-3 py-2">
+                        <div className="flex justify-between items-start mb-1">
+                          <span className="font-medium text-sm text-gray-800">{item.country}</span>
+                          <span className={`px-2 py-1 rounded text-xs font-medium ${
+                            item.impact === 'High' ? 'bg-red-100 text-red-800' :
+                            item.impact === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-green-100 text-green-800'
+                          }`}>
+                            {item.impact} Impact
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-700 mb-1">{item.policy}</p>
+                        <div className="text-xs text-gray-500">{item.date} • {item.sector}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-4">
+                    <h5 className="font-semibold text-gray-800 border-b pb-2">Regulatory Reforms</h5>
+                    {[
+                      { country: 'South Africa', reform: 'Electricity Regulation Amendment Act', status: 'Implemented', impact: 'Positive' },
+                      { country: 'Egypt', reform: 'New Investment Law 2024', status: 'Under Review', impact: 'Positive' },
+                      { country: 'Morocco', reform: 'Green Finance Framework', status: 'Implemented', impact: 'Positive' },
+                      { country: 'Tanzania', reform: 'Mining Sector Reforms', status: 'Pending', impact: 'Neutral' }
+                    ].map((item, index) => (
+                      <div key={index} className="border border-gray-200 rounded-lg p-3">
+                        <div className="flex justify-between items-start mb-2">
+                          <span className="font-medium text-sm text-gray-800">{item.country}</span>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            item.status === 'Implemented' ? 'bg-green-100 text-green-800' :
+                            item.status === 'Under Review' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-gray-100 text-gray-800'
+                          }`}>
+                            {item.status}
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-700 mb-1">{item.reform}</p>
+                        <div className="text-xs text-gray-600">{item.impact} for investors</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-4">
+                    <h5 className="font-semibold text-gray-800 border-b pb-2">Political Developments</h5>
+                    {[
+                      { country: 'Nigeria', event: 'Presidential Economic Advisory Council', stability: 'Stable', trend: 'Improving' },
+                      { country: 'Kenya', event: 'Coalition Government Formation', stability: 'Stable', trend: 'Stable' },
+                      { country: 'Ghana', event: 'IMF Program Implementation', stability: 'Monitoring', trend: 'Improving' },
+                      { country: 'Ethiopia', event: 'Peace Agreement Progress', stability: 'Improving', trend: 'Positive' }
+                    ].map((item, index) => (
+                      <div key={index} className="bg-gray-50 rounded-lg p-3">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="font-medium text-sm text-gray-800">{item.country}</span>
+                          <div className="flex space-x-1">
+                            <span className={`w-3 h-3 rounded-full ${
+                              item.stability === 'Stable' ? 'bg-green-400' :
+                              item.stability === 'Improving' ? 'bg-blue-400' :
+                              'bg-yellow-400'
+                            }`}></span>
+                          </div>
+                        </div>
+                        <p className="text-sm text-gray-700 mb-1">{item.event}</p>
+                        <div className="text-xs text-gray-600">Trend: {item.trend}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Enhanced Currency Hedging Marketplace */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h4 className="font-bold text-gray-800 mb-4 flex items-center">
+                  <CreditCard className="mr-2 text-purple-600" size={20} />
+                  Advanced Currency Hedging Marketplace
+                </h4>
+                <div className="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="bg-purple-50 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-purple-800">54</div>
+                    <div className="text-sm text-purple-600">Currency Pairs</div>
+                  </div>
+                  <div className="bg-blue-50 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-blue-800">12</div>
+                    <div className="text-sm text-blue-600">Partner Banks</div>
+                  </div>
+                  <div className="bg-green-50 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-green-800">$2.1B</div>
+                    <div className="text-sm text-green-600">Hedged Volume</div>
+                  </div>
+                  <div className="bg-orange-50 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-orange-800">1.2%</div>
+                    <div className="text-sm text-orange-600">Avg. Cost</div>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {[
+                    { pair: 'USD/NGN', rate: '₦1,650', hedgeCost: '2.1%', provider: 'Standard Bank', volatility: 'High', volume: '$450M', maturity: '6M' },
+                    { pair: 'EUR/GHS', rate: '₵17.8', hedgeCost: '1.8%', provider: 'Ecobank', volatility: 'Medium', volume: '$230M', maturity: '12M' },
+                    { pair: 'USD/KES', rate: 'KSh 155', hedgeCost: '1.5%', provider: 'Equity Bank', volatility: 'Medium', volume: '$380M', maturity: '9M' },
+                    { pair: 'USD/ZAR', rate: 'R18.9', hedgeCost: '1.2%', provider: 'FirstRand', volatility: 'Low', volume: '$520M', maturity: '18M' },
+                    { pair: 'EUR/EGP', rate: '£E54.2', hedgeCost: '2.8%', provider: 'NBE', volatility: 'High', volume: '$180M', maturity: '3M' },
+                    { pair: 'USD/RWF', rate: 'RF1,320', hedgeCost: '0.8%', provider: 'BNR', volatility: 'Low', volume: '$95M', maturity: '24M' }
+                  ].map((hedge) => (
+                    <div key={hedge.pair} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <div className="flex justify-between items-center mb-3">
+                        <div className="font-bold text-gray-800">{hedge.pair}</div>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          hedge.volatility === 'High' ? 'bg-red-100 text-red-800' :
+                          hedge.volatility === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-green-100 text-green-800'
+                        }`}>
+                          {hedge.volatility}
+                        </span>
+                      </div>
+                      <div className="text-xl font-bold text-blue-600 mb-2">{hedge.rate}</div>
+                      <div className="space-y-1 text-sm text-gray-600 mb-3">
+                        <div>Hedge Cost: <span className="font-medium">{hedge.hedgeCost}</span></div>
+                        <div>Volume: <span className="font-medium">{hedge.volume}</span></div>
+                        <div>Maturity: <span className="font-medium">{hedge.maturity}</span></div>
+                        <div>Provider: <span className="font-medium">{hedge.provider}</span></div>
+                      </div>
+                      <button className="w-full bg-purple-600 text-white py-2 rounded-lg text-sm hover:bg-purple-700 transition-colors">
+                        Get Quote
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sector Performance Index */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white rounded-xl shadow-lg p-6">
                   <h4 className="font-bold text-gray-800 mb-4 flex items-center">
@@ -599,18 +878,18 @@ const AfroRiskApp = () => {
                   </h4>
                   <div className="space-y-4">
                     {[
-                      { sector: 'Renewable Energy', score: 8.4, trend: '+0.7', icon: '⚡' },
-                      { sector: 'Agriculture', score: 7.8, trend: '+0.3', icon: '🌾' },
-                      { sector: 'Infrastructure', score: 7.2, trend: '+0.5', icon: '🏗️' },
-                      { sector: 'Technology', score: 8.9, trend: '+1.2', icon: '💻' },
-                      { sector: 'Healthcare', score: 6.8, trend: '+0.2', icon: '🏥' }
+                      { sector: 'Renewable Energy', score: 8.4, trend: '+0.7', icon: '⚡', projects: 45, funding: '$1.2B' },
+                      { sector: 'Agriculture', score: 7.8, trend: '+0.3', icon: '🌾', projects: 67, funding: '$890M' },
+                      { sector: 'Infrastructure', score: 7.2, trend: '+0.5', icon: '🏗️', projects: 23, funding: '$2.1B' },
+                      { sector: 'Technology', score: 8.9, trend: '+1.2', icon: '💻', projects: 89, funding: '$650M' },
+                      { sector: 'Healthcare', score: 6.8, trend: '+0.2', icon: '🏥', projects: 34, funding: '$420M' }
                     ].map((item) => (
                       <div key={item.sector} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div className="flex items-center">
                           <span className="text-xl mr-3">{item.icon}</span>
                           <div>
                             <div className="font-medium text-gray-800">{item.sector}</div>
-                            <div className="text-sm text-gray-600">Investment Climate Score</div>
+                            <div className="text-sm text-gray-600">{item.projects} projects • {item.funding}</div>
                           </div>
                         </div>
                         <div className="text-right">
