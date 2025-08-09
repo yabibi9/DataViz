@@ -4,19 +4,31 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
-import AfroRiskApp from "./AfroRiskApp";
-
-function Router() {
-  return <AfroRiskApp />;
-}
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import AfroRiskApp from './AfroRiskApp';
+import ProjectsList from './pages/ProjectsList';
+import ProjectDetails from './pages/ProjectDetails';
+import { ToastProvider } from './hooks/useToast';;
 
 function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
+          <ToastProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<AfroRiskApp />} />
+                <Route path="/dashboard" element={<AfroRiskApp />} />
+                <Route path="/analytics" element={<AfroRiskApp />} />
+                <Route path="/projects" element={<ProjectsList />} />
+                <Route path="/projects/:id" element={<ProjectDetails />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </BrowserRouter>
+          </ToastProvider>
           <Toaster />
-          <Router />
         </TooltipProvider>
       </QueryClientProvider>
     </ErrorBoundary>

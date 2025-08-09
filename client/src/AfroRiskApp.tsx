@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
-// Temporary simplified version - production components being finalized
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { StatTile } from './components/common/StatTile';
+import DownloadButtons from './components/common/DownloadButtons';
+import { useAnalyticsQuery } from './hooks/useProjects';
+import { useToast } from './hooks/useToast';
 import {
   TrendingUp,
   Shield,
@@ -163,13 +167,28 @@ interface Project {
 }
 
 const AfroRiskApp = () => {
-  const [activeView, setActiveView] = useState('dashboard');
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  
+  // Initialize active view from URL or default to dashboard
+  const [activeView, setActiveView] = useState(() => {
+    const path = window.location.pathname;
+    if (path.includes('analytics')) return 'analytics';
+    if (path.includes('projects')) return 'projects';
+    return 'dashboard';
+  });
+  
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedCountry, setSelectedCountry] = useState('all');
   const [selectedSector, setSelectedSector] = useState('all');
   const [userType] = useState('investor');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<string>('');
+
+  // Load analytics data
+  const { data: analyticsData, isLoading: analyticsLoading } = useAnalyticsQuery();
   
   // Initialize WebSocket connection
   useEffect(() => {
@@ -182,12 +201,14 @@ const AfroRiskApp = () => {
       ws.onopen = () => {
         console.log('WebSocket connected');
         setIsConnected(true);
+        setLastUpdated(new Date().toLocaleTimeString());
       };
       
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
           console.log('Live data update:', data.type);
+          setLastUpdated(new Date().toLocaleTimeString());
         } catch (error) {
           console.error('WebSocket message error:', error);
         }
@@ -205,6 +226,27 @@ const AfroRiskApp = () => {
       console.error('WebSocket connection failed:', error);
     }
   }, []);
+
+  // Navigation handlers
+  const handleStatTileClick = (type: string, value?: string) => {
+    switch (type) {
+      case 'projects':
+        navigate('/projects?status=active');
+        break;
+      case 'countries':
+        navigate('/projects');
+        break;
+      case 'sector':
+        navigate(`/projects?sector=${value}`);
+        break;
+      case 'risk':
+        navigate('/analytics');
+        setActiveView('analytics');
+        break;
+      default:
+        break;
+    }
+  };
 
   const views = [
     { id: 'dashboard', name: 'Dashboard', icon: BarChart3 },
@@ -279,7 +321,14 @@ const AfroRiskApp = () => {
                     <button
                       key={view.id}
                       onClick={() => {
-                        setActiveView(view.id);
+                        if (view.id === 'projects') {
+                          navigate('/projects');
+                        } else if (view.id === 'analytics') {
+                          navigate('/analytics');
+                          setActiveView('analytics');
+                        } else {
+                          setActiveView(view.id);
+                        }
                         setSidebarOpen(false);
                       }}
                       className={`w-full flex items-center px-4 py-3 text-left rounded-lg transition-colors ${
@@ -624,51 +673,46 @@ const AfroRiskApp = () => {
                   </div>
                 </div>
 
-                {/* Key Metrics Grid */}
+                {/* Key Metrics Grid - Interactive StatTiles */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-blue-600 text-sm font-medium">Active Projects</p>
-                        <p className="text-2xl font-bold text-blue-800">247</p>
-                      </div>
-                      <Target className="text-blue-600" size={24} />
-                    </div>
-                    <p className="text-xs text-blue-600 mt-2">+12% vs last month</p>
-                  </div>
+                  <StatTile
+                    icon={<Target className="text-blue-600" />}
+                    title="Active Projects"
+                    value="247"
+                    subtitle="+12% vs last month"
+                    onClick={() => handleStatTileClick('projects')}
+                    gradient="from-blue-50 to-blue-100"
+                    lastUpdated={lastUpdated}
+                  />
                   
-                  <div className="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-lg">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-green-600 text-sm font-medium">Total Investment</p>
-                        <p className="text-2xl font-bold text-green-800">$12.4B</p>
-                      </div>
-                      <TrendingUp className="text-green-600" size={24} />
-                    </div>
-                    <p className="text-xs text-green-600 mt-2">+8.5% growth</p>
-                  </div>
+                  <StatTile
+                    icon={<TrendingUp className="text-green-600" />}
+                    title="Total Investment"
+                    value="$12.4B"
+                    subtitle="+8.5% growth"
+                    gradient="from-green-50 to-green-100"
+                    lastUpdated={lastUpdated}
+                  />
                   
-                  <div className="bg-gradient-to-r from-orange-50 to-orange-100 p-4 rounded-lg">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-orange-600 text-sm font-medium">Risk Index</p>
-                        <p className="text-2xl font-bold text-orange-800">6.8</p>
-                      </div>
-                      <Shield className="text-orange-600" size={24} />
-                    </div>
-                    <p className="text-xs text-orange-600 mt-2">Moderate risk level</p>
-                  </div>
+                  <StatTile
+                    icon={<Shield className="text-orange-600" />}
+                    title="Risk Index"
+                    value="6.8"
+                    subtitle="Moderate risk level"
+                    onClick={() => handleStatTileClick('risk')}
+                    gradient="from-orange-50 to-orange-100"
+                    lastUpdated={lastUpdated}
+                  />
                   
-                  <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-lg">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-purple-600 text-sm font-medium">Countries</p>
-                        <p className="text-2xl font-bold text-purple-800">24</p>
-                      </div>
-                      <Globe className="text-purple-600" size={24} />
-                    </div>
-                    <p className="text-xs text-purple-600 mt-2">Across Africa</p>
-                  </div>
+                  <StatTile
+                    icon={<Globe className="text-purple-600" />}
+                    title="Countries"
+                    value="24"
+                    subtitle="Across Africa"
+                    onClick={() => handleStatTileClick('countries')}
+                    gradient="from-purple-50 to-purple-100"
+                    lastUpdated={lastUpdated}
+                  />
                 </div>
               </div>
 
@@ -693,14 +737,18 @@ const AfroRiskApp = () => {
                       { sector: 'Healthcare', value: 64, change: '+15%', color: 'bg-red-500' },
                       { sector: 'Financial Services', value: 59, change: '+3%', color: 'bg-purple-500' }
                     ].map((item, index) => (
-                      <div key={index} className="flex items-center space-x-4">
-                        <div className="w-24 text-sm font-medium text-gray-600 truncate">
+                      <button
+                        key={index}
+                        onClick={() => handleStatTileClick('sector', item.sector)}
+                        className="flex items-center space-x-4 p-2 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                      >
+                        <div className="w-24 text-sm font-medium text-gray-600 truncate text-left">
                           {item.sector}
                         </div>
                         <div className="flex-1">
                           <div className="w-full bg-gray-200 rounded-full h-3">
                             <div 
-                              className={`h-3 rounded-full ${item.color}`}
+                              className={`h-3 rounded-full ${item.color} transition-all duration-300`}
                               style={{ width: `${item.value}%` }}
                             ></div>
                           </div>
@@ -711,7 +759,7 @@ const AfroRiskApp = () => {
                         <div className="text-xs text-green-600 w-12">
                           {item.change}
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -720,9 +768,20 @@ const AfroRiskApp = () => {
                 <div className="bg-white rounded-xl shadow-lg p-6">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold text-gray-800">Risk Assessment Matrix</h3>
-                    <button className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
-                      Export Data
-                    </button>
+                    <DownloadButtons
+                      csvFilename="risk-assessment.csv"
+                      getCsvData={() => [
+                        { Category: 'Political Risk', Score: 7.2, Trend: 'stable', Impact: 'Medium' },
+                        { Category: 'Currency Risk', Score: 6.8, Trend: 'improving', Impact: 'Medium' },
+                        { Category: 'Regulatory Risk', Score: 5.9, Trend: 'improving', Impact: 'Low' },
+                        { Category: 'Operational Risk', Score: 6.4, Trend: 'declining', Impact: 'Medium' }
+                      ]}
+                      onDownload={(format) => toast({
+                        type: 'success',
+                        title: 'Export Started',
+                        description: `Downloading risk assessment ${format.toUpperCase()}...`
+                      })}
+                    />
                   </div>
                   
                   <div className="space-y-4">

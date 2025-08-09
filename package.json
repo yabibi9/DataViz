@@ -69,6 +69,7 @@
     "react-hook-form": "^7.55.0",
     "react-icons": "^5.4.0",
     "react-resizable-panels": "^2.1.7",
+    "react-router-dom": "^7.8.0",
     "recharts": "^2.15.4",
     "swagger-ui-express": "^5.0.1",
     "tailwind-merge": "^2.6.0",
@@ -77,6 +78,7 @@
     "vaul": "^1.1.2",
     "wouter": "^3.3.5",
     "ws": "^8.18.0",
+    "xlsx": "^0.18.5",
     "zod": "^3.24.2",
     "zod-validation-error": "^3.4.0",
     "zustand": "^5.0.7"
