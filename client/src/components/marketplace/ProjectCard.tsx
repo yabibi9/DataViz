@@ -157,7 +157,11 @@ export function ProjectCard({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onCompare(project.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onCompare(project.id);
+              }}
               className={cn(
                 'flex-1 text-xs',
                 isComparing && 'bg-blue-50 text-blue-700 border-blue-300'
@@ -169,7 +173,11 @@ export function ProjectCard({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onViewDetails(project.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onViewDetails(project.id);
+              }}
               className="flex-1 text-xs"
             >
               <Eye className="h-3 w-3 mr-1" />
@@ -179,7 +187,11 @@ export function ProjectCard({
 
           <Button
             size="sm"
-            onClick={() => onExpressInterest(project.id)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onExpressInterest(project.id);
+            }}
             className="w-full text-xs font-medium"
           >
             Express Interest

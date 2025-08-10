@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageSection } from "@/components/ui/PageSection";
 import { StatsGrid } from "@/components/ui/StatsGrid";
 import { LoadingStats, LoadingCard } from "@/components/ui/LoadingStates";
-import { ErrorState } from "@/components/ui/EmptyStates";
+import { EmptyState } from "@/components/ui/EmptyStates";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +24,8 @@ import {
   DollarSign,
   MapPin,
   Filter,
-  Eye
+  Eye,
+  AlertCircle
 } from "lucide-react";
 
 export function AnalyticsUnified() {
@@ -34,7 +35,12 @@ export function AnalyticsUnified() {
   const [timeframe, setTimeframe] = useState('1y');
   const [isConnected, setIsConnected] = useState(true);
 
-  const { data: analyticsData, isLoading, error, refetch } = useQuery({
+  const { data: analyticsData, isLoading, error, refetch } = useQuery<{
+    marketCap: string;
+    activeProjects: string;
+    avgReturns: string;
+    riskScore: string;
+  }>({
     queryKey: ["/api/analytics", selectedTab, selectedCountry, selectedSector, timeframe],
     refetchInterval: 30000, // Refresh every 30 seconds
   });
@@ -63,9 +69,15 @@ export function AnalyticsUnified() {
 
   if (error) {
     return (
-      <ErrorState 
-        onRetry={refetch}
-        message="Failed to load analytics data. Please check your connection and try again."
+      <EmptyState 
+        icon={AlertCircle}
+        title="Failed to load analytics data"
+        description="Please check your connection and try again."
+        action={{
+          label: "Try Again",
+          onClick: () => refetch(),
+          icon: RefreshCw
+        }}
       />
     );
   }
@@ -183,7 +195,7 @@ export function AnalyticsUnified() {
             ))}
           </div>
 
-          <Button variant="outline" size="sm" onClick={refetch}>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>

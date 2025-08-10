@@ -369,7 +369,8 @@ export function EnhancedMarketplace() {
   }, []);
 
   const handleViewDetails = useCallback((projectId: string) => {
-    console.log('View details for project:', projectId);
+    // Navigate to project detail page
+    window.location.href = `/projects/${projectId}`;
   }, []);
 
   const handleExpressInterest = useCallback((projectId: string) => {

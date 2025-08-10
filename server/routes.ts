@@ -27,10 +27,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }));
 
   // Enhanced endpoints with production features
+  
+  // Dashboard routes
+  app.get("/api/dashboard/:period?", async (req, res) => {
+    try {
+      const period = req.params.period || '30d';
+      const projects = await storage.getProjects();
+      const metrics = await storage.getRiskMetrics();
+      
+      const totalInvestments = 2.4; // Simulated B
+      const portfolioCompanies = 45;
+      const avgRiskScore = 7.8;
+      
+      const dashboardData = {
+        stats: {
+          totalProjects: projects.length,
+          totalInvestments: totalInvestments.toString(),
+          portfolioCompanies: portfolioCompanies,
+          avgRiskScore: avgRiskScore.toString()
+        },
+        period
+      };
+      
+      res.json(dashboardData);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch dashboard data" });
+    }
+  });
+
+  // Portfolio endpoints for unified pages
+  app.get("/api/portfolio/:period?", async (req, res) => {
+    try {
+      const period = req.params.period || '1y';
+      const portfolioData = {
+        totalValue: "12.4",
+        activeInvestments: "23", 
+        totalReturns: "16.7",
+        riskScore: "7.2",
+        period
+      };
+      res.json(portfolioData);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch portfolio data" });
+    }
+  });
+
+  app.get("/api/portfolio/investments", async (req, res) => {
+    try {
+      const investments = [];
+      res.json(investments);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch investments" });
+    }
+  });
+
+  app.get("/api/portfolio/performance/:period", async (req, res) => {
+    try {
+      const performance = { period: req.params.period };
+      res.json(performance);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch performance" });
+    }
+  });
+
+  // Analytics endpoints for unified pages  
+  app.get("/api/analytics/:tab/:country/:sector/:timeframe", async (req, res) => {
+    try {
+      const { tab, country, sector, timeframe } = req.params;
+      const analyticsData = {
+        marketCap: "847",
+        activeProjects: "1,247", 
+        avgReturns: "14.2",
+        riskScore: "7.6",
+        tab,
+        country,
+        sector,
+        timeframe
+      };
+      res.json(analyticsData);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch analytics data" });
+    }
+  });
+
+  app.get("/api/live-market-data", async (req, res) => {
+    try {
+      const liveData = {
+        connected: true,
+        lastUpdated: new Date().toISOString(),
+        marketStatus: "OPEN"
+      };
+      res.json(liveData);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch live market data" });
+    }
+  });
+
   // Project routes
   app.get("/api/projects", async (req, res) => {
     try {
-      const { country, sector, search } = req.query;
+      const { country, sector, search, featured, limit } = req.query;
       
       let projects = await storage.getProjects();
       
@@ -44,6 +140,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (search) {
         projects = await storage.searchProjects(search as string);
+      }
+
+      if (featured === 'true') {
+        projects = projects.filter(p => p.stage === "Investment Ready");
+      }
+
+      if (limit) {
+        projects = projects.slice(0, parseInt(limit as string));
       }
       
       res.json(projects);

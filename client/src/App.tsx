@@ -29,11 +29,15 @@ function App() {
                 <Route path="/" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
                 <Route path="/dashboard" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
                 <Route path="/analytics" element={<LayoutShell><AnalyticsUnified /></LayoutShell>} />
+                <Route path="/market-data" element={<LayoutShell><AnalyticsUnified /></LayoutShell>} />
                 <Route path="/projects" element={<LayoutShell><ProjectsListUnified /></LayoutShell>} />
                 <Route path="/marketplace" element={<LayoutShell><Marketplace /></LayoutShell>} />
                 <Route path="/marketplace/enhanced" element={<LayoutShell><EnhancedMarketplace /></LayoutShell>} />
                 <Route path="/portfolio" element={<LayoutShell><PortfolioUnified /></LayoutShell>} />
                 <Route path="/projects/:id" element={<LayoutShell><ProjectDetails /></LayoutShell>} />
+                <Route path="/reports" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
+                <Route path="/network" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
+                <Route path="/settings" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
                 
                 {/* Legacy standalone route for comparison */}
                 <Route path="/legacy" element={<AfroRiskApp />} />

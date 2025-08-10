@@ -247,8 +247,8 @@ export function Marketplace() {
   }, []);
 
   const handleViewDetails = useCallback((projectId: string) => {
-    // In production, navigate to project detail page
-    console.log('View details for project:', projectId);
+    // Navigate to project detail page
+    window.location.href = `/projects/${projectId}`;
   }, []);
 
   const handleExpressInterest = useCallback((projectId: string) => {
