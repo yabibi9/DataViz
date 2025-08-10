@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { StatTile } from './components/common/StatTile';
 import DownloadButtons from './components/common/DownloadButtons';
+import AfroRiskRatingCard from './components/ui/AfroRiskRatingCard';
 import { useToast } from './hooks/useToast';
 import {
   TrendingUp,
@@ -313,59 +314,99 @@ const AfroRiskApp = () => {
                 />
               </div>
 
-              {/* Sector Performance */}
-              <div className="card-premium p-6 animate-slide-up">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl font-bold text-gray-800">Sector Performance</h3>
-                  <DownloadButtons
-                    csvFilename="sector-performance.csv"
-                    getCsvData={() => [
-                      { Sector: 'Renewable Energy', Performance: 87, Change: '+12%' },
-                      { Sector: 'Agriculture Tech', Performance: 72, Change: '+8%' },
-                      { Sector: 'Infrastructure', Performance: 68, Change: '+5%' },
-                      { Sector: 'Healthcare', Performance: 64, Change: '+15%' },
-                      { Sector: 'Financial Services', Performance: 59, Change: '+3%' }
-                    ]}
-                    onDownload={(format) => toast({
+              {/* AfroRisk Rating Showcase */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <AfroRiskRatingCard
+                  country="Nigeria"
+                  sector="Solar Energy"
+                  rating={{
+                    compositeScore: 7.8,
+                    grade: "A-",
+                    confidenceIndex: 85,
+                    pillars: {
+                      countryRisk: 7.2,
+                      policyRegulatory: 8.1,
+                      marketDemand: 8.7,
+                      technicalSector: 8.3,
+                      counterparty: 7.9,
+                      financialStrength: 6.8,
+                      fxLiquidity: 6.9,
+                      esgSocialLicense: 9.1
+                    },
+                    riskFactors: [
+                      "Currency volatility in Naira (NGN)",
+                      "Grid infrastructure limitations",
+                      "Regulatory framework still evolving"
+                    ],
+                    mitigationStrategies: [
+                      "USD-denominated contracts with DFC backing",
+                      "Off-grid distribution model reduces grid dependency",
+                      "Strong government renewable energy policies"
+                    ]
+                  }}
+                  onCalculate={() => {
+                    toast({
                       type: 'success',
-                      title: 'Export Started',
-                      description: `Downloading sector performance ${format.toUpperCase()}...`
-                    })}
-                  />
-                </div>
-                
-                <div className="space-y-4">
-                  {[
-                    { sector: 'Renewable Energy', value: 87, change: '+12%', color: 'bg-green-500' },
-                    { sector: 'Agriculture Tech', value: 72, change: '+8%', color: 'bg-blue-500' },
-                    { sector: 'Infrastructure', value: 68, change: '+5%', color: 'bg-yellow-500' },
-                    { sector: 'Healthcare', value: 64, change: '+15%', color: 'bg-red-500' },
-                    { sector: 'Financial Services', value: 59, change: '+3%', color: 'bg-purple-500' }
-                  ].map((item, index) => (
-                    <button
-                      key={index}
-                      onClick={() => handleStatTileClick('sector', item.sector)}
-                      className="flex items-center space-x-4 p-3 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer w-full"
-                    >
-                      <div className="w-32 text-sm font-medium text-gray-600 truncate text-left">
-                        {item.sector}
-                      </div>
-                      <div className="flex-1">
-                        <div className="w-full bg-gray-200 rounded-full h-3">
-                          <div 
-                            className={`h-3 rounded-full ${item.color} transition-all duration-300`}
-                            style={{ width: `${item.value}%` }}
-                          ></div>
+                      title: 'Rating Updated',
+                      description: 'AfroRisk rating recalculated with latest data'
+                    });
+                  }}
+                />
+
+                {/* Sector Performance */}
+                <div className="card-premium p-6 animate-slide-up">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-xl font-bold text-gray-800">Sector Performance</h3>
+                    <DownloadButtons
+                      csvFilename="sector-performance.csv"
+                      getCsvData={() => [
+                        { Sector: 'Renewable Energy', Performance: 87, Change: '+12%' },
+                        { Sector: 'Agriculture Tech', Performance: 72, Change: '+8%' },
+                        { Sector: 'Infrastructure', Performance: 68, Change: '+5%' },
+                        { Sector: 'Healthcare', Performance: 64, Change: '+15%' },
+                        { Sector: 'Financial Services', Performance: 59, Change: '+3%' }
+                      ]}
+                      onDownload={(format) => toast({
+                        type: 'success',
+                        title: 'Export Started',
+                        description: `Downloading sector performance ${format.toUpperCase()}...`
+                      })}
+                    />
+                  </div>
+                  
+                  <div className="space-y-4">
+                    {[
+                      { sector: 'Renewable Energy', value: 87, change: '+12%', color: 'bg-green-500' },
+                      { sector: 'Agriculture Tech', value: 72, change: '+8%', color: 'bg-blue-500' },
+                      { sector: 'Infrastructure', value: 68, change: '+5%', color: 'bg-yellow-500' },
+                      { sector: 'Healthcare', value: 64, change: '+15%', color: 'bg-red-500' },
+                      { sector: 'Financial Services', value: 59, change: '+3%', color: 'bg-purple-500' }
+                    ].map((item, index) => (
+                      <button
+                        key={index}
+                        onClick={() => handleStatTileClick('sector', item.sector)}
+                        className="flex items-center space-x-4 p-3 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer w-full"
+                      >
+                        <div className="w-32 text-sm font-medium text-gray-600 truncate text-left">
+                          {item.sector}
                         </div>
-                      </div>
-                      <div className="text-sm font-medium text-gray-800 w-8">
-                        {item.value}
-                      </div>
-                      <div className="text-xs text-green-600 w-12">
-                        {item.change}
-                      </div>
-                    </button>
-                  ))}
+                        <div className="flex-1">
+                          <div className="w-full bg-gray-200 rounded-full h-3">
+                            <div 
+                              className={`h-3 rounded-full ${item.color} transition-all duration-300`}
+                              style={{ width: `${item.value}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                        <div className="text-sm font-medium text-gray-800 w-8">
+                          {item.value}
+                        </div>
+                        <div className="text-xs text-green-600 w-12">
+                          {item.change}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
