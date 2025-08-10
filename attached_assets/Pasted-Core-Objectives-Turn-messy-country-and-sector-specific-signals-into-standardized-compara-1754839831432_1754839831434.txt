@@ -1,0 +1,105 @@
+Core Objectives
+    •    Turn messy, country- and sector-specific signals into standardized, comparable, decision-grade views.
+    •    Expose risk + return + impact in one place, with traceable data lineage and confidence scores.
+    •    Tie insights directly to actions (alerts, hedges, term sheet builder, due‑diligence requests).
+
+User Profiles (drive permissions & views)
+    •    Investor (insto, impact, diaspora): portfolio-level filters, deal screener, risk overlays, FX tools, export/API.
+    •    Project Developer/Gov’t: benchmark vs peers, data gaps checklist, readiness score, upload pipeline.
+    •    Analyst/Admin: data ingestion, vetting workflow, methodology controls, audit logs.
+
+Page Architecture (tabs/sections)
+    1.    Overview (Country/Sector Snapshot)
+
+    •    Heatmap: countries × sectors with A–E risk grade, expected IRR ranges, and data confidence bars.
+    •    KPI tiles: growth, inflation, policy stability, grid reliability, logistics index, FX vol, sovereign spread.
+    •    Trend mini‑charts (last 12–36 months): policy actions, power outages, tariff changes, FX, CDS.
+
+    2.    Project Screener
+
+    •    Faceted filters: country, sector, project stage (dev/ready/operational), ticket size, expected IRR, ESG, sponsor type, offtake, currency, tenor.
+    •    Quick flags: Data‑Vetted ✔, Blended‑Finance Fit ✔, Currency Hedge Available ✔, Permits In‑Hand ✔.
+    •    Save screens, compare up to 5 projects, export to XLS/CSV or send to diligence queue.
+
+    3.    Risk & Readiness Dashboard (Project-Level)
+
+    •    Afrorisk Rating (0–100) with sub-scores:
+    •    Country (political/regulatory), Sector (tech/regulatory), Counterparty (offtaker/credit), Construction/Operational, FX/Liquidity, Legal/Title/Permits, ESG/Safeguards, Data Quality.
+    •    Waterfall view: which mitigants (guarantee, PRG, insurance, offtake, EPC wrap) lift the score.
+    •    Blended finance fit: what concessional layers (first-loss, guarantees, tenor extension) would close the risk gap; modeled effect on WACC and DSCR.
+    •    Data lineage & confidence: source list, last verified date, field-level confidence %, local partner who vetted it.
+
+    4.    Policy & Regulatory Tracker
+
+    •    Timeline of legislative/regulatory events with impact tags (tariff, land, FX, repatriation, permits, grid code).
+    •    Per‑country Policy Stability Index, next‑12‑month outlook notes, and pending reforms.
+    •    Alert subscriptions: “notify me if feed-in tariff changes > 5% in Kenya,” “new PPP decree in Nigeria,” etc.
+
+    5.    FX & Hedging Workbench
+
+    •    Live (or delayed) FX curves, implied vols, and hedge cost calculator (NDF, forwards, options).
+    •    Scenario tool: project cash flows under ±10–30% currency moves; hedge coverage slider shows DSCR and IRR sensitivity.
+    •    Marketplace hooks: request quotes from partner banks/DFIs; store term sheets in the data room.
+
+    6.    Benchmarks & Indices
+
+    •    Sector scorecards (e.g., utility-scale solar, cold-chain logistics, agriprocessing):
+    •    Capex/MW or per ton, opex ranges, capacity factors, build times, typical tariff/PPA terms, EPC availability.
+    •    Country comparables: sovereign spreads, ease-of-doing-business proxies, logistics performance, grid SAIDI/SAIFI where available.
+
+    7.    Impact & ESG Panel
+
+    •    Metrics aligned to SDGs/IFC PS: jobs (FTE), GHG avoided, water intensity, biodiversity screens, community benefits.
+    •    Impact forecast vs actuals with data-quality badges and methodology notes.
+
+    8.    Data Room Lite & Gaps
+
+    •    Readiness checklist: financial model, permits, land/title, offtake, interconnection, E&S assessments.
+    •    “Data gaps” list with upload/assign to local partner; status tracker and SLA.
+
+    9.    Analytics Studio (for power users)
+
+    •    Saved queries (SQL-like or no-code): “Show all grid-scale solar in EAC with DSCR >1.2 unhedged.”
+    •    Cohort analysis: compare your selected 10 projects vs regional medians.
+    •    API keys & documentation.
+
+Key Metrics & Visuals (examples)
+    •    Readiness Score (0–100), Afrorisk Rating (0–100) + grade band.
+    •    Expected IRR / WACC / DSCR base + hedged + blended-finance scenarios.
+    •    Hedge Cost % of notional at different tenors.
+    •    Policy Stability Index (rolling 12‑month).
+    •    Data Freshness (% of fields verified in last 90 days).
+    •    ESG Assurance Level (self-reported / reviewed / audited).
+
+Data Model (simplified)
+    •    projects: id, sponsor, country, sector, stage, size, currency, capex, opex, tariffs/offtake, tenor.
+    •    risk_scores: project_id, dimension, score, methodology_version, last_updated, confidence.
+    •    events_policy: country, event_type, description, date_effective, impact_tag, source_url, verifier.
+    •    fx_series: pair, date, spot, fwd_points, vol.
+    •    hedge_quotes: project_id, counterparty, instrument, tenor, price, timestamp.
+    •    esg_metrics: project_id, metric, value, unit, method, assurance_level.
+    •    data_sources: source_id, field, provenance, freshness, verifier, evidence_link.
+
+Workflows (end-to-end)
+    1.    Investor discovery → decision
+    •    Filter projects → open project → check rating & mitigants → run FX/blended scenarios → request diligence pack → invite quotes on hedges → export memo / create term sheet.
+    2.    Developer upgrade path
+    •    View readiness → see gaps → request template/model → submit docs → local expert verifies → rating updates → project goes live in Marketplace.
+    3.    Analyst curation
+    •    Ingest data → validate (two-person rule) → assign confidence → publish → maintain change log.
+
+Governance, Trust & Audit
+    •    Methodology cards: transparent scoring formulas (versioned).
+    •    Audit trail: who changed what/when; diff view.
+    •    Conflict-of-interest register for local verifiers.
+    •    Quality gates: no project appears “investment-ready” without mandatory docs.
+
+Integrations
+    •    FX/hedging providers (NDF/forward/option quotes).
+    •    MDB/DFI feeds for guarantees & instruments.
+    •    Policy data (official gazettes, regulator RSS where available), plus local partner portal for manual entries.
+    •    Export to PDF/XLS; API for portfolio systems.
+
+Alerts & Subscriptions
+    •    Threshold alerts: rating drop >5 pts, FX move >3%, policy change tagged to your portfolio.
+    •    Digest emails (weekly) + in-app notifications.
