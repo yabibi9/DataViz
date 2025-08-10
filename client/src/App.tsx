@@ -16,6 +16,7 @@ import { PortfolioUnified } from './pages/PortfolioUnified';
 import { Marketplace } from './pages/MarketplaceNew';
 import { EnhancedMarketplace } from './pages/EnhancedMarketplaceNew';
 import ProjectDetails from './pages/ProjectDetails';
+import { CountryDetail } from './pages/CountryDetail';
 import { ToastProvider } from './hooks/useToast';;
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
                 <Route path="/marketplace/enhanced" element={<LayoutShell><EnhancedMarketplace /></LayoutShell>} />
                 <Route path="/portfolio" element={<LayoutShell><PortfolioUnified /></LayoutShell>} />
                 <Route path="/projects/:id" element={<LayoutShell><ProjectDetails /></LayoutShell>} />
+                <Route path="/country-detail/:countryName" element={<LayoutShell><CountryDetail /></LayoutShell>} />
                 <Route path="/reports" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
                 <Route path="/network" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
                 <Route path="/settings" element={<LayoutShell><DashboardUnified /></LayoutShell>} />

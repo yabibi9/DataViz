@@ -339,8 +339,8 @@ export function AnalyticsUnified() {
                       key={countryData.country} 
                       className="flex items-center justify-between p-4 border border-border rounded-lg hover:shadow-md transition-shadow cursor-pointer hover:border-blue-300"
                       onClick={() => {
-                        // TODO: Implement detailed country drill-down
-                        alert(`Detailed analysis for ${countryData.country} coming soon!`);
+                        // Navigate to country detail view
+                        window.open(`/country-detail/${countryData.country}`, '_blank');
                       }}
                     >
                       <div className="flex items-center space-x-3">

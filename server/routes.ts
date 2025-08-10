@@ -247,6 +247,256 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Country drill-down endpoint
+  app.get("/api/country-details/:countryName", (req, res) => {
+    const { countryName } = req.params;
+    
+    const countryDatabase = {
+      'Nigeria': {
+        flag: '🇳🇬',
+        gdp: '+3.2%',
+        projects: 234,
+        investment: '$1.2B',
+        risk: '6.8',
+        population: '218M',
+        currency: 'NGN',
+        inflationRate: '22.4%',
+        easeOfBusiness: '131/190',
+        fdiInflows: '$4.8B',
+        capitalCity: 'Abuja',
+        primaryLanguage: 'English',
+        timeZone: 'WAT (UTC+1)',
+        creditRating: 'B-',
+        sectors: {
+          'Renewable Energy': { projects: 45, investment: '$340M', growth: '+28%', avgReturn: '18.5%' },
+          'FinTech': { projects: 62, investment: '$180M', growth: '+45%', avgReturn: '24.2%' },
+          'Agriculture': { projects: 38, investment: '$290M', growth: '+12%', avgReturn: '15.8%' },
+          'Oil & Gas': { projects: 29, investment: '$410M', growth: '+8%', avgReturn: '12.3%' }
+        },
+        riskFactors: {
+          political: { score: 6.2, trend: 'stable', description: 'Recent elections brought stability but security challenges persist in northern regions. Federal government implementing key economic reforms.' },
+          economic: { score: 5.8, trend: 'improving', description: 'Economic reforms showing positive impact, though inflation remains elevated. Strong consumer market with growing middle class.' },
+          currency: { score: 5.5, trend: 'deteriorating', description: 'Naira depreciation continues, FX liquidity constraints ongoing. Central bank intervention limited by reserves.' },
+          regulatory: { score: 7.1, trend: 'improving', description: 'Investment promotion policies strengthened, ease of business reforms progressing. New foreign exchange regulations in place.' }
+        },
+        keyInvestments: [
+          { name: 'Lagos Solar Initiative', value: '$85M', sector: 'Renewable Energy', status: 'Active', timeline: 'Q2 2025 - Q4 2026' },
+          { name: 'Agric Value Chain Fund', value: '$120M', sector: 'Agriculture', status: 'Deploying', timeline: 'Q1 2025 - Q3 2027' },
+          { name: 'Digital Banking Platform', value: '$45M', sector: 'FinTech', status: 'Completed', timeline: 'Q3 2024 - Q1 2025' }
+        ],
+        economicIndicators: {
+          gdpGrowth: '3.2%',
+          inflation: '22.4%',
+          unemployment: '33.3%',
+          currentAccount: '-0.7% of GDP',
+          fiscalBalance: '-3.4% of GDP',
+          debtToGdp: '37.1%'
+        },
+        investmentTheme: 'Africa\'s largest economy with massive consumer market potential. Strong FinTech ecosystem and agricultural transformation opportunities despite currency and security challenges.',
+        marketAnalysis: {
+          strengths: ['Largest African economy', 'Strong tech ecosystem', 'Large consumer market', 'Rich natural resources'],
+          challenges: ['Currency volatility', 'Security concerns', 'Infrastructure gaps', 'High inflation'],
+          opportunities: ['Digital transformation', 'Renewable energy transition', 'Agricultural modernization', 'Financial inclusion']
+        }
+      },
+      'Kenya': {
+        flag: '🇰🇪',
+        gdp: '+5.1%',
+        projects: 189,
+        investment: '$890M',
+        risk: '7.2',
+        population: '54M',
+        currency: 'KES',
+        inflationRate: '6.8%',
+        easeOfBusiness: '56/190',
+        fdiInflows: '$1.2B',
+        capitalCity: 'Nairobi',
+        primaryLanguage: 'English, Swahili',
+        timeZone: 'EAT (UTC+3)',
+        creditRating: 'B',
+        sectors: {
+          'Renewable Energy': { projects: 52, investment: '$280M', growth: '+35%', avgReturn: '19.2%' },
+          'Agriculture': { projects: 41, investment: '$195M', growth: '+18%', avgReturn: '16.5%' },
+          'FinTech': { projects: 28, investment: '$125M', growth: '+52%', avgReturn: '26.8%' },
+          'Tourism': { projects: 15, investment: '$90M', growth: '+25%', avgReturn: '14.7%' }
+        },
+        riskFactors: {
+          political: { score: 7.8, trend: 'stable', description: 'Democratic institutions strong, peaceful elections, though some regional tensions remain. Government focused on economic development.' },
+          economic: { score: 7.5, trend: 'improving', description: 'Steady growth trajectory, diversified economy, improving infrastructure. Strong services sector and manufacturing base.' },
+          currency: { score: 7.0, trend: 'stable', description: 'KES relatively stable, managed float regime working well. Central bank maintaining adequate reserves.' },
+          regulatory: { score: 8.2, trend: 'improving', description: 'Business-friendly policies, strong financial sector regulation, investment incentives. Capital Markets Authority very active.' }
+        },
+        keyInvestments: [
+          { name: 'Geothermal Expansion Project', value: '$95M', sector: 'Renewable Energy', status: 'Active', timeline: 'Q1 2025 - Q2 2027' },
+          { name: 'Coffee Value Chain Initiative', value: '$35M', sector: 'Agriculture', status: 'Active', timeline: 'Q4 2024 - Q4 2026' },
+          { name: 'Mobile Payment Platform', value: '$65M', sector: 'FinTech', status: 'Scaling', timeline: 'Q3 2024 - Q1 2026' }
+        ],
+        economicIndicators: {
+          gdpGrowth: '5.1%',
+          inflation: '6.8%',
+          unemployment: '5.7%',
+          currentAccount: '-4.2% of GDP',
+          fiscalBalance: '-5.8% of GDP',
+          debtToGdp: '67.3%'
+        },
+        investmentTheme: 'East Africa\'s economic hub with strong institutions and business environment. Leading in renewable energy and mobile financial services innovation.',
+        marketAnalysis: {
+          strengths: ['Strong institutions', 'Business-friendly environment', 'Geothermal energy potential', 'Regional hub'],
+          challenges: ['Current account deficit', 'Debt sustainability', 'Climate vulnerability', 'Infrastructure needs'],
+          opportunities: ['Green energy leadership', 'Digital financial services', 'Agricultural value addition', 'Regional trade hub']
+        }
+      },
+      'Ghana': {
+        flag: '🇬🇭',
+        gdp: '+4.3%',
+        projects: 156,
+        investment: '$670M',
+        risk: '7.0',
+        population: '32M',
+        currency: 'GHS',
+        inflationRate: '23.6%',
+        easeOfBusiness: '118/190',
+        fdiInflows: '$2.3B',
+        capitalCity: 'Accra',
+        primaryLanguage: 'English',
+        timeZone: 'GMT (UTC+0)',
+        creditRating: 'B-',
+        sectors: {
+          'Gold Mining': { projects: 25, investment: '$285M', growth: '+15%', avgReturn: '16.8%' },
+          'Renewable Energy': { projects: 34, investment: '$165M', growth: '+42%', avgReturn: '20.1%' },
+          'Agriculture': { projects: 28, investment: '$130M', growth: '+8%', avgReturn: '13.5%' },
+          'Manufacturing': { projects: 19, investment: '$90M', growth: '+22%', avgReturn: '17.2%' }
+        },
+        riskFactors: {
+          political: { score: 7.6, trend: 'stable', description: 'Strong democratic tradition, peaceful transitions, stable governance. Multi-party democracy well established.' },
+          economic: { score: 6.8, trend: 'improving', description: 'Recovery from debt restructuring, IMF program on track, growth resuming. Diversified economy with strong fundamentals.' },
+          currency: { score: 6.2, trend: 'improving', description: 'Cedi stabilizing post-restructuring, though still volatile. Central bank rebuilding reserves and credibility.' },
+          regulatory: { score: 7.4, trend: 'stable', description: 'Mature regulatory framework, though bureaucracy can slow processes. Strong legal system and property rights.' }
+        },
+        keyInvestments: [
+          { name: 'Solar Power Initiative', value: '$75M', sector: 'Renewable Energy', status: 'Development', timeline: 'Q2 2025 - Q1 2027' },
+          { name: 'Cocoa Processing Plant', value: '$55M', sector: 'Agriculture', status: 'Active', timeline: 'Q1 2025 - Q3 2026' },
+          { name: 'Gold Mine Expansion', value: '$125M', sector: 'Mining', status: 'Construction', timeline: 'Q4 2024 - Q4 2025' }
+        ],
+        economicIndicators: {
+          gdpGrowth: '4.3%',
+          inflation: '23.6%',
+          unemployment: '4.7%',
+          currentAccount: '1.8% of GDP',
+          fiscalBalance: '-7.8% of GDP',
+          debtToGdp: '88.1%'
+        },
+        investmentTheme: 'West Africa\'s stable democracy with rich natural resources. Strong cocoa and gold sectors, emerging renewable energy market.',
+        marketAnalysis: {
+          strengths: ['Democratic stability', 'Rich natural resources', 'Strategic location', 'English-speaking'],
+          challenges: ['High debt levels', 'Inflation pressures', 'Infrastructure deficits', 'Energy constraints'],
+          opportunities: ['Resource value addition', 'Renewable energy development', 'Regional trade gateway', 'Digital economy growth']
+        }
+      },
+      'South Africa': {
+        flag: '🇿🇦',
+        gdp: '+2.8%',
+        projects: 198,
+        investment: '$1.1B',
+        risk: '6.5',
+        population: '60M',
+        currency: 'ZAR',
+        inflationRate: '5.9%',
+        easeOfBusiness: '84/190',
+        fdiInflows: '$3.2B',
+        capitalCity: 'Cape Town, Pretoria, Bloemfontein',
+        primaryLanguage: 'English, Afrikaans, Zulu',
+        timeZone: 'SAST (UTC+2)',
+        creditRating: 'BB-',
+        sectors: {
+          'Renewable Energy': { projects: 67, investment: '$485M', growth: '+38%', avgReturn: '17.9%' },
+          'Mining': { projects: 45, investment: '$295M', growth: '+12%', avgReturn: '14.6%' },
+          'Manufacturing': { projects: 32, investment: '$185M', growth: '+6%', avgReturn: '11.8%' },
+          'Technology': { projects: 29, investment: '$135M', growth: '+28%', avgReturn: '22.4%' }
+        },
+        riskFactors: {
+          political: { score: 6.8, trend: 'stable', description: 'Coalition government bringing stability, though policy uncertainty remains. Strong institutional framework and rule of law.' },
+          economic: { score: 6.2, trend: 'improving', description: 'Gradual recovery, infrastructure constraints, high unemployment. Most developed financial markets on continent.' },
+          currency: { score: 6.5, trend: 'stable', description: 'ZAR volatility managed through intervention, commodity price dependent. Reserve Bank maintaining inflation targeting.' },
+          regulatory: { score: 7.8, trend: 'improving', description: 'Well-developed regulatory framework, recent investment promotion measures. Strong legal system and contract enforcement.' }
+        },
+        keyInvestments: [
+          { name: 'Renewable Energy Independent Power Producer Programme', value: '$185M', sector: 'Renewable Energy', status: 'Active', timeline: 'Q1 2025 - Q4 2027' },
+          { name: 'Platinum Mine Development', value: '$145M', sector: 'Mining', status: 'Development', timeline: 'Q3 2025 - Q2 2028' },
+          { name: 'Automotive Manufacturing Hub', value: '$95M', sector: 'Manufacturing', status: 'Operational', timeline: 'Q2 2024 - Ongoing' }
+        ],
+        economicIndicators: {
+          gdpGrowth: '2.8%',
+          inflation: '5.9%',
+          unemployment: '32.9%',
+          currentAccount: '-0.8% of GDP',
+          fiscalBalance: '-4.2% of GDP',
+          debtToGdp: '73.6%'
+        },
+        investmentTheme: 'Africa\'s most industrialized economy with sophisticated infrastructure. Strong mining sector and emerging renewable energy opportunities.',
+        marketAnalysis: {
+          strengths: ['Developed infrastructure', 'Sophisticated financial markets', 'Strong institutions', 'Industrial base'],
+          challenges: ['High unemployment', 'Energy crisis', 'Inequality', 'Slow growth'],
+          opportunities: ['Energy transition', 'Manufacturing revival', 'Digital transformation', 'Green hydrogen potential']
+        }
+      },
+      'Ethiopia': {
+        flag: '🇪🇹',
+        gdp: '+6.2%',
+        projects: 134,
+        investment: '$540M',
+        risk: '5.8',
+        population: '120M',
+        currency: 'ETB',
+        inflationRate: '28.1%',
+        easeOfBusiness: '159/190',
+        fdiInflows: '$1.8B',
+        capitalCity: 'Addis Ababa',
+        primaryLanguage: 'Amharic',
+        timeZone: 'EAT (UTC+3)',
+        creditRating: 'CCC+',
+        sectors: {
+          'Agriculture': { projects: 48, investment: '$215M', growth: '+22%', avgReturn: '18.3%' },
+          'Manufacturing': { projects: 35, investment: '$165M', growth: '+35%', avgReturn: '21.7%' },
+          'Renewable Energy': { projects: 28, investment: '$125M', growth: '+48%', avgReturn: '19.5%' },
+          'Textiles': { projects: 23, investment: '$85M', growth: '+18%', avgReturn: '16.2%' }
+        },
+        riskFactors: {
+          political: { score: 5.2, trend: 'improving', description: 'Gradual stabilization following internal conflicts, peace process progressing. Federal restructuring ongoing.' },
+          economic: { score: 6.1, trend: 'improving', description: 'Strong growth potential, though inflation and FX shortage challenges persist. Large domestic market potential.' },
+          currency: { score: 4.8, trend: 'deteriorating', description: 'Severe FX shortage, parallel market premiums high, devaluation pressures mounting. Import restrictions in place.' },
+          regulatory: { score: 6.5, trend: 'improving', description: 'Investment reforms ongoing, bureaucracy improving, special economic zones established. New investment law enacted.' }
+        },
+        keyInvestments: [
+          { name: 'Agricultural Processing Complex', value: '$65M', sector: 'Agriculture', status: 'Development', timeline: 'Q2 2025 - Q1 2027' },
+          { name: 'Textile Manufacturing Zone', value: '$45M', sector: 'Manufacturing', status: 'Active', timeline: 'Q1 2025 - Q4 2026' },
+          { name: 'Grand Ethiopian Renaissance Dam', value: '$85M', sector: 'Renewable Energy', status: 'Construction', timeline: 'Q3 2024 - Q2 2025' }
+        ],
+        economicIndicators: {
+          gdpGrowth: '6.2%',
+          inflation: '28.1%',
+          unemployment: '19.1%',
+          currentAccount: '-3.5% of GDP',
+          fiscalBalance: '-2.8% of GDP',
+          debtToGdp: '54.2%'
+        },
+        investmentTheme: 'High-growth frontier market with large population and agricultural potential. Manufacturing hub development despite foreign exchange constraints.',
+        marketAnalysis: {
+          strengths: ['Large population', 'High growth rates', 'Agricultural potential', 'Strategic location'],
+          challenges: ['FX shortage', 'Political instability', 'Infrastructure gaps', 'High inflation'],
+          opportunities: ['Manufacturing hub', 'Agricultural transformation', 'Hydropower development', 'Regional integration']
+        }
+      }
+    };
+
+    const country = countryDatabase[countryName];
+    if (!country) {
+      return res.status(404).json({ error: "Country not found" });
+    }
+
+    res.json(country);
+  });
+
   // Enhanced Portfolio Management Routes
   app.patch("/api/portfolio/:id", async (req, res) => {
     try {
