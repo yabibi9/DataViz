@@ -1,25 +1,32 @@
-/**
- * Advanced Filters Drawer - Comprehensive filtering with facets and saved views
- */
-import React, { useState } from 'react';
-import { X, Save, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { X, Filter } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Slider } from '@/components/ui/slider';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '@/components/ui/select';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 interface FilterState {
-  status: string[];
   sectors: string[];
   countries: string[];
-  ticketSizeMin: string;
-  ticketSizeMax: string;
-  irrMin: string;
-  irrMax: string;
-  timelineMin: string;
-  timelineMax: string;
+  ticketMin: number;
+  ticketMax: number;
+  irrMin: number;
+  irrMax: number;
+  timelineMin: number;
+  timelineMax: number;
   riskLevels: string[];
-  readinessScore: [number, number];
-  blendedFinance: string;
-  hedgeAvailable: string;
-  offtakerTypes: string[];
-  currencies: string[];
+  readinessMin: number;
+  statuses: string[];
+  features: string[];
 }
 
 interface AdvancedFiltersDrawerProps {
@@ -27,318 +34,351 @@ interface AdvancedFiltersDrawerProps {
   onClose: () => void;
   filters: FilterState;
   onFiltersChange: (filters: FilterState) => void;
-  onApply: () => void;
-  onClear: () => void;
-  onSaveView: (name: string) => void;
+  onApplyFilters: () => void;
+  onClearFilters: () => void;
+  onSaveAsView: () => void;
 }
 
-export const AdvancedFiltersDrawer: React.FC<AdvancedFiltersDrawerProps> = ({
+const sectorOptions = [
+  'renewable_energy',
+  'agriculture', 
+  'infrastructure',
+  'technology',
+  'healthcare',
+  'manufacturing'
+];
+
+const countryOptions = [
+  'KEN', 'NGA', 'GHA', 'ETH', 'MAR', 'ZAF', 'EGY', 'TUN', 'RWA', 'SEN'
+];
+
+const statusOptions = [
+  'development',
+  'construction', 
+  'operational',
+  'pipeline'
+];
+
+const featureOptions = [
+  'data_vetted',
+  'hedge_available',
+  'permits_in_hand',
+  'blended_finance'
+];
+
+const riskOptions = ['low', 'medium', 'high'];
+
+export function AdvancedFiltersDrawer({
   isOpen,
   onClose,
   filters,
   onFiltersChange,
-  onApply,
-  onClear,
-  onSaveView
-}) => {
-  const [saveViewName, setSaveViewName] = useState('');
-  const [showSaveView, setShowSaveView] = useState(false);
+  onApplyFilters,
+  onClearFilters,
+  onSaveAsView
+}: AdvancedFiltersDrawerProps) {
+  const [localFilters, setLocalFilters] = useState<FilterState>(filters);
 
-  const statusOptions = ['Investment Ready', 'Due Diligence', 'Pipeline', 'Blended Finance'];
-  const sectorOptions = ['Renewable Energy', 'Agriculture', 'Infrastructure', 'Healthcare', 'Financial Services', 'Technology'];
-  const countryOptions = ['Nigeria', 'Ghana', 'Kenya', 'South Africa', 'Egypt', 'Morocco', 'Rwanda', 'Uganda'];
-  const riskLevels = ['Low', 'Medium', 'High'];
-  const offtakerTypes = ['Government', 'Corporate', 'Utility', 'Development Finance'];
-  const currencies = ['USD', 'EUR', 'GBP', 'Local Currency'];
-
-  const handleMultiSelect = (field: keyof FilterState, value: string) => {
-    const currentValues = filters[field] as string[];
-    const newValues = currentValues.includes(value)
-      ? currentValues.filter(v => v !== value)
-      : [...currentValues, value];
-    
-    onFiltersChange({
-      ...filters,
-      [field]: newValues
-    });
+  const updateLocalFilters = (updates: Partial<FilterState>) => {
+    const newFilters = { ...localFilters, ...updates };
+    setLocalFilters(newFilters);
   };
 
-  const handleRangeChange = (min: number, max: number) => {
-    onFiltersChange({
-      ...filters,
-      readinessScore: [min, max]
-    });
+  const handleArrayToggle = (
+    array: string[], 
+    value: string, 
+    key: keyof Pick<FilterState, 'sectors' | 'countries' | 'riskLevels' | 'statuses' | 'features'>
+  ) => {
+    const newArray = array.includes(value) 
+      ? array.filter(item => item !== value)
+      : [...array, value];
+    updateLocalFilters({ [key]: newArray });
   };
 
-  const handleSaveView = () => {
-    if (saveViewName.trim()) {
-      onSaveView(saveViewName.trim());
-      setSaveViewName('');
-      setShowSaveView(false);
-    }
+  const handleApply = () => {
+    onFiltersChange(localFilters);
+    onApplyFilters();
   };
 
-  if (!isOpen) return null;
+  const handleClear = () => {
+    const clearedFilters: FilterState = {
+      sectors: [],
+      countries: [],
+      ticketMin: 0,
+      ticketMax: 1000000000,
+      irrMin: 0,
+      irrMax: 30,
+      timelineMin: 0,
+      timelineMax: 60,
+      riskLevels: [],
+      readinessMin: 0,
+      statuses: [],
+      features: []
+    };
+    setLocalFilters(clearedFilters);
+    onFiltersChange(clearedFilters);
+    onClearFilters();
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      notation: 'compact',
+      maximumFractionDigits: 0,
+    }).format(amount);
+  };
 
   return (
-    <>
-      {/* Overlay */}
-      <div className="fixed inset-0 bg-black/50 z-50" onClick={onClose} />
-      
-      {/* Drawer */}
-      <div className="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl z-50 overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Advanced Filters</h3>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="p-4 space-y-6">
-          {/* Status */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-            <div className="space-y-2">
-              {statusOptions.map(status => (
-                <label key={status} className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={filters.status.includes(status)}
-                    onChange={() => handleMultiSelect('status', status)}
-                    className="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-sm">{status}</span>
-                </label>
-              ))}
-            </div>
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent side="right" className="w-[400px] sm:max-w-[400px]">
+        <SheetHeader>
+          <div className="flex items-center justify-between">
+            <SheetTitle className="flex items-center space-x-2">
+              <Filter className="h-5 w-5" />
+              <span>Advanced Filters</span>
+            </SheetTitle>
           </div>
+        </SheetHeader>
 
+        <div className="mt-6 space-y-6 overflow-y-auto max-h-[calc(100vh-200px)]">
           {/* Sectors */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Sectors</label>
-            <div className="space-y-2">
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Sectors</Label>
+            <div className="grid grid-cols-2 gap-2">
               {sectorOptions.map(sector => (
-                <label key={sector} className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={filters.sectors.includes(sector)}
-                    onChange={() => handleMultiSelect('sectors', sector)}
-                    className="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                <div key={sector} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`sector-${sector}`}
+                    checked={localFilters.sectors.includes(sector)}
+                    onCheckedChange={() => 
+                      handleArrayToggle(localFilters.sectors, sector, 'sectors')
+                    }
                   />
-                  <span className="text-sm">{sector}</span>
-                </label>
+                  <Label 
+                    htmlFor={`sector-${sector}`}
+                    className="text-xs cursor-pointer"
+                  >
+                    {sector.replace('_', ' ')}
+                  </Label>
+                </div>
               ))}
             </div>
           </div>
 
           {/* Countries */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Countries</label>
-            <div className="space-y-2">
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Countries</Label>
+            <div className="grid grid-cols-3 gap-2">
               {countryOptions.map(country => (
-                <label key={country} className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={filters.countries.includes(country)}
-                    onChange={() => handleMultiSelect('countries', country)}
-                    className="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                <div key={country} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`country-${country}`}
+                    checked={localFilters.countries.includes(country)}
+                    onCheckedChange={() => 
+                      handleArrayToggle(localFilters.countries, country, 'countries')
+                    }
                   />
-                  <span className="text-sm">{country}</span>
-                </label>
+                  <Label 
+                    htmlFor={`country-${country}`}
+                    className="text-xs cursor-pointer"
+                  >
+                    {country}
+                  </Label>
+                </div>
               ))}
             </div>
           </div>
 
-          {/* Ticket Size */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Ticket Size (USD)</label>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                placeholder="Min"
-                value={filters.ticketSizeMin}
-                onChange={(e) => onFiltersChange({...filters, ticketSizeMin: e.target.value})}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="number"
-                placeholder="Max"
-                value={filters.ticketSizeMax}
-                onChange={(e) => onFiltersChange({...filters, ticketSizeMax: e.target.value})}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+          {/* Funding Range */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">
+              Funding Required: {formatCurrency(localFilters.ticketMin)} - {formatCurrency(localFilters.ticketMax)}
+            </Label>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Minimum: {formatCurrency(localFilters.ticketMin)}</Label>
+                <Slider
+                  value={[localFilters.ticketMin]}
+                  onValueChange={([value]) => updateLocalFilters({ ticketMin: value })}
+                  max={500000000}
+                  step={1000000}
+                  className="w-full"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Maximum: {formatCurrency(localFilters.ticketMax)}</Label>
+                <Slider
+                  value={[localFilters.ticketMax]}
+                  onValueChange={([value]) => updateLocalFilters({ ticketMax: value })}
+                  max={1000000000}
+                  step={10000000}
+                  className="w-full"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Expected IRR */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Expected IRR (%)</label>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                placeholder="Min %"
-                value={filters.irrMin}
-                onChange={(e) => onFiltersChange({...filters, irrMin: e.target.value})}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="number"
-                placeholder="Max %"
-                value={filters.irrMax}
-                onChange={(e) => onFiltersChange({...filters, irrMax: e.target.value})}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+          {/* IRR Range */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">
+              Expected IRR: {localFilters.irrMin}% - {localFilters.irrMax}%
+            </Label>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Minimum: {localFilters.irrMin}%</Label>
+                <Slider
+                  value={[localFilters.irrMin]}
+                  onValueChange={([value]) => updateLocalFilters({ irrMin: value })}
+                  max={30}
+                  step={0.5}
+                  className="w-full"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Maximum: {localFilters.irrMax}%</Label>
+                <Slider
+                  value={[localFilters.irrMax]}
+                  onValueChange={([value]) => updateLocalFilters({ irrMax: value })}
+                  max={30}
+                  step={0.5}
+                  className="w-full"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Timeline */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Timeline (months)</label>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                placeholder="Min"
-                value={filters.timelineMin}
-                onChange={(e) => onFiltersChange({...filters, timelineMin: e.target.value})}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="number"
-                placeholder="Max"
-                value={filters.timelineMax}
-                onChange={(e) => onFiltersChange({...filters, timelineMax: e.target.value})}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+          {/* Timeline Range */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">
+              Timeline: {localFilters.timelineMin} - {localFilters.timelineMax} months
+            </Label>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Minimum: {localFilters.timelineMin} months</Label>
+                <Slider
+                  value={[localFilters.timelineMin]}
+                  onValueChange={([value]) => updateLocalFilters({ timelineMin: value })}
+                  max={60}
+                  step={6}
+                  className="w-full"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Maximum: {localFilters.timelineMax} months</Label>
+                <Slider
+                  value={[localFilters.timelineMax]}
+                  onValueChange={([value]) => updateLocalFilters({ timelineMax: value })}
+                  max={60}
+                  step={6}
+                  className="w-full"
+                />
+              </div>
             </div>
           </div>
 
           {/* Risk Levels */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Risk Level</label>
-            <div className="space-y-2">
-              {riskLevels.map(risk => (
-                <label key={risk} className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={filters.riskLevels.includes(risk)}
-                    onChange={() => handleMultiSelect('riskLevels', risk)}
-                    className="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Risk Levels</Label>
+            <div className="flex space-x-4">
+              {riskOptions.map(risk => (
+                <div key={risk} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`risk-${risk}`}
+                    checked={localFilters.riskLevels.includes(risk)}
+                    onCheckedChange={() => 
+                      handleArrayToggle(localFilters.riskLevels, risk, 'riskLevels')
+                    }
                   />
-                  <span className="text-sm">{risk}</span>
-                </label>
+                  <Label 
+                    htmlFor={`risk-${risk}`}
+                    className="text-sm cursor-pointer capitalize"
+                  >
+                    {risk}
+                  </Label>
+                </div>
               ))}
             </div>
           </div>
 
-          {/* Readiness Score */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Readiness Score: {filters.readinessScore[0]}% - {filters.readinessScore[1]}%
-            </label>
-            <div className="px-2">
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={filters.readinessScore[0]}
-                onChange={(e) => handleRangeChange(Number(e.target.value), filters.readinessScore[1])}
-                className="w-full"
-              />
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={filters.readinessScore[1]}
-                onChange={(e) => handleRangeChange(filters.readinessScore[0], Number(e.target.value))}
-                className="w-full"
-              />
+          {/* Readiness */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">
+              Minimum Readiness: {localFilters.readinessMin}%
+            </Label>
+            <Slider
+              value={[localFilters.readinessMin]}
+              onValueChange={([value]) => updateLocalFilters({ readinessMin: value })}
+              max={100}
+              step={5}
+              className="w-full"
+            />
+          </div>
+
+          {/* Status */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Project Status</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {statusOptions.map(status => (
+                <div key={status} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`status-${status}`}
+                    checked={localFilters.statuses.includes(status)}
+                    onCheckedChange={() => 
+                      handleArrayToggle(localFilters.statuses, status, 'statuses')
+                    }
+                  />
+                  <Label 
+                    htmlFor={`status-${status}`}
+                    className="text-xs cursor-pointer capitalize"
+                  >
+                    {status}
+                  </Label>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Blended Finance */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Blended Finance Fit</label>
-            <select
-              value={filters.blendedFinance}
-              onChange={(e) => onFiltersChange({...filters, blendedFinance: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Any</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-
-          {/* Hedge Available */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Hedge Available</label>
-            <select
-              value={filters.hedgeAvailable}
-              onChange={(e) => onFiltersChange({...filters, hedgeAvailable: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Any</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
+          {/* Features */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Features</Label>
+            <div className="space-y-2">
+              {featureOptions.map(feature => (
+                <div key={feature} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`feature-${feature}`}
+                    checked={localFilters.features.includes(feature)}
+                    onCheckedChange={() => 
+                      handleArrayToggle(localFilters.features, feature, 'features')
+                    }
+                  />
+                  <Label 
+                    htmlFor={`feature-${feature}`}
+                    className="text-sm cursor-pointer"
+                  >
+                    {feature.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                  </Label>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="sticky bottom-0 bg-white border-t border-gray-200 p-4 space-y-3">
-          {showSaveView ? (
-            <div className="flex space-x-2">
-              <input
-                type="text"
-                placeholder="View name..."
-                value={saveViewName}
-                onChange={(e) => setSaveViewName(e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                onClick={handleSaveView}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Save
-              </button>
-              <button
-                onClick={() => setShowSaveView(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <div className="flex space-x-2">
-              <button
-                onClick={onClear}
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                <RotateCcw size={16} />
-                <span>Clear</span>
-              </button>
-              <button
-                onClick={() => setShowSaveView(true)}
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                <Save size={16} />
-                <span>Save View</span>
-              </button>
-              <button
-                onClick={() => { onApply(); onClose(); }}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Apply Filters
-              </button>
-            </div>
-          )}
+        {/* Action buttons */}
+        <div className="absolute bottom-0 left-0 right-0 p-6 bg-white border-t border-gray-200">
+          <div className="flex space-x-3">
+            <Button onClick={handleApply} className="flex-1">
+              Apply Filters
+            </Button>
+            <Button variant="outline" onClick={handleClear}>
+              Clear
+            </Button>
+            <Button variant="outline" onClick={onSaveAsView}>
+              Save View
+            </Button>
+          </div>
         </div>
-      </div>
-    </>
+      </SheetContent>
+    </Sheet>
   );
-};
-
-export default AdvancedFiltersDrawer;
+}

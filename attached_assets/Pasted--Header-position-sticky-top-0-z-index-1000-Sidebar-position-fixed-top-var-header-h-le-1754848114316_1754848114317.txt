@@ -1,0 +1,77 @@
+	•	Header: position:sticky; top:0; z-index:1000;
+	•	Sidebar: position:fixed; top:var(--header-h); left:0; width:var(--sidebar-w); height:calc(100vh - var(--header-h)); overflow:auto; z-index:900;
+	•	Main: margin-left:var(--sidebar-w); padding:24px;
+	•	Ensure only one left‑nav item for each page:
+	•	“Project Marketplace” → route /marketplace
+	•	“Enhanced Marketplace” → route /marketplace/enhanced
+	•	Active state highlights one item at a time.
+
+2) Componentize (DRY)
+
+Create shared components in /components:
+	•	FilterBar (sticky under page title)
+	•	ProjectCard (compact card)
+	•	ProjectCardEnhanced (adds Afrorisk score, readiness, flags)
+	•	CompareDrawer
+	•	ExportMenu
+	•	SkeletonCard
+	•	EmptyState
+Pages import and compose these; no duplicated markup.
+
+3) Project Marketplace (route /marketplace)
+
+Use: FilterBar, ProjectCard, CompareDrawer, ExportMenu.
+
+FilterBar includes: search, Advanced Filters button, Sort (Latest | Highest Readiness | Lowest Risk | Largest Ticket), Download menu, Result count. Sticky under page header.
+
+Grid: responsive, grid-template-columns: repeat(auto-fill,minmax(340px,1fr)).
+
+Card fields (consistent order):
+	•	Funding, Timeline, Expected IRR, Risk badge, Readiness % (progress bar).
+	•	Pills: Country, Sector.
+	•	Flags: Data‑Vetted, Hedge Available, Permits In‑Hand.
+	•	CTAs: Compare, View Details, Express Interest.
+	•	Data attributes for sorting: data-readiness, data-risk, data-ticket.
+
+Performance: skeleton loaders on fetch, debounce search (300ms), paginate 12 per page (Load more).
+
+4) Enhanced Marketplace (route /marketplace/enhanced)
+
+Adds decision‑grade fields and backend wiring:
+	•	Each card shows Afrorisk Rating (0–100) + Confidence % badge.
+	•	Hover/expand reveals pillar mini‑strip: 8 bars with contribution (tiny labels).
+	•	“Scenario” toggle (Base / Hedged) at top; calls ratings view endpoint with ?scenario=.
+
+Wire to backend (FastAPI):
+	•	GET /v1/projects for list.
+	•	For each project, call GET /v1/ratings/view/{project_id} (schema we defined earlier: composite, pillars, confidence, mitigations).
+	•	Cache rating responses per project for 5 min; optimistic UI.
+
+5) Advanced Filters Drawer
+
+Right‑side drawer with facets:
+	•	Status, Sector, Country, Ticket (min/max), Expected IRR (range), Timeline (months), Risk (Low/Med/High), Readiness (slider), Blended‑Finance Fit, Hedge Available, Offtaker Type, Currency.
+	•	Buttons: Apply, Clear, Save as View.
+	•	Persist filters to URL query string.
+
+6) Compare Flow
+	•	Checkbox on each card or “Compare” button.
+	•	Floating button “Compare (n)” bottom‑right; opens CompareDrawer.
+	•	Table columns: Funding, Timeline, IRR, Risk, Readiness, Afrorisk, Confidence, Country, Sector, Hedge/Blended flags.
+	•	Export compare to CSV/PDF via ExportMenu.
+
+7) Visual polish & accessibility
+	•	WCAG AA contrast on badges; focus states for all interactive elements.
+	•	Consistent spacing: cards padding:16px, grid gap 16px, section gap 24px.
+	•	No overlap anywhere; verify on 1280px, 1024px, 768px, 390px.
+	•	Reduce noise: move CSV/Excel/PDF into a dropdown; show result count near Sort.
+
+8) Acceptance Criteria (must pass)
+	•	Sidebar no longer overlaps header/content; one active nav item only.
+	•	/marketplace shows compact cards; /marketplace/enhanced shows Afrorisk + confidence and pillar preview.
+	•	Sticky FilterBar on both pages; Advanced Filters drawer works; filters persist via URL.
+	•	Sorting works: Latest, Highest Readiness, Lowest Risk, Largest Ticket.
+	•	Compare works and exports.
+	•	Ratings endpoint populates Afrorisk score = 7.8/10 in the provided example; confidence badge visible.
+	•	Skeletons render during load; empty/error states are handled (with Clear Filters CTA).
+	•	Lighthouse performance ≥ 90 on desktop, accessibility ≥ 90.
