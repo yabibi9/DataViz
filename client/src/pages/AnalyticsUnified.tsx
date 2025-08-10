@@ -16,6 +16,8 @@ import { SystemHealthDashboard } from "@/components/analytics/SystemHealthDashbo
 import { AdvancedRiskAssessment } from "@/components/analytics/AdvancedRiskAssessment";
 import { MacroeconomicDashboard } from "@/components/analytics/MacroeconomicDashboard";
 import { InvestmentDecisionEngine } from "@/components/analytics/InvestmentDecisionEngine";
+import { PortfolioOptimization } from "@/components/analytics/PortfolioOptimization";
+import { ESGAnalytics } from "@/components/analytics/ESGAnalytics";
 import { 
   BarChart3, 
   TrendingUp, 
@@ -228,12 +230,14 @@ export function AnalyticsUnified() {
       {/* Analytics Tabs */}
       <PageSection>
         <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="sectors">Sectors</TabsTrigger>
             <TabsTrigger value="countries">Countries</TabsTrigger>
             <TabsTrigger value="risk">Risk Analysis</TabsTrigger>
             <TabsTrigger value="macro">Macro</TabsTrigger>
+            <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+            <TabsTrigger value="esg">ESG</TabsTrigger>
             <TabsTrigger value="forecasts">Forecasts</TabsTrigger>
           </TabsList>
 
@@ -468,6 +472,14 @@ export function AnalyticsUnified() {
 
         <TabsContent value="macro" className="space-y-6">
           <MacroeconomicDashboard />
+        </TabsContent>
+
+        <TabsContent value="portfolio" className="space-y-6">
+          <PortfolioOptimization />
+        </TabsContent>
+
+        <TabsContent value="esg" className="space-y-6">
+          <ESGAnalytics />
         </TabsContent>
 
         <TabsContent value="forecasts" className="space-y-6">

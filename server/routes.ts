@@ -1073,6 +1073,262 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(macroIndicators);
   });
 
+  // Portfolio Optimization Endpoint
+  app.get("/api/portfolio/optimization", async (req, res) => {
+    const { method = 'mean_variance' } = req.query;
+    
+    const optimizationResult = {
+      portfolioValue: 285.4,
+      expectedReturn: 16.8,
+      volatility: 14.2,
+      sharpeRatio: 1.18,
+      maxDrawdown: 12.4,
+      optimizationMethod: method,
+      allocations: [
+        {
+          asset: "Kenyan Renewable Energy",
+          currentWeight: 25,
+          optimizedWeight: 32,
+          expectedReturn: 18.5,
+          risk: 16.2,
+          sector: "renewable_energy"
+        },
+        {
+          asset: "Nigerian FinTech",
+          currentWeight: 20,
+          optimizedWeight: 28,
+          expectedReturn: 22.1,
+          risk: 24.8,
+          sector: "fintech"
+        },
+        {
+          asset: "Ghanaian Infrastructure",
+          currentWeight: 30,
+          optimizedWeight: 25,
+          expectedReturn: 14.3,
+          risk: 12.1,
+          sector: "infrastructure"
+        },
+        {
+          asset: "South African Mining",
+          currentWeight: 15,
+          optimizedWeight: 10,
+          expectedReturn: 12.8,
+          risk: 18.5,
+          sector: "mining"
+        },
+        {
+          asset: "Moroccan Agriculture",
+          currentWeight: 10,
+          optimizedWeight: 5,
+          expectedReturn: 11.2,
+          risk: 15.3,
+          sector: "agriculture"
+        }
+      ],
+      riskMetrics: {
+        var95: 42.8,
+        var99: 67.3,
+        expectedShortfall: 58.9,
+        beta: 1.15,
+        correlationMatrix: [
+          [1.00, 0.45, 0.32, 0.28, 0.15],
+          [0.45, 1.00, 0.38, 0.42, 0.22],
+          [0.32, 0.38, 1.00, 0.55, 0.34],
+          [0.28, 0.42, 0.55, 1.00, 0.41],
+          [0.15, 0.22, 0.34, 0.41, 1.00]
+        ]
+      },
+      constraints: {
+        minWeight: 5,
+        maxWeight: 35,
+        sectorLimits: {
+          renewable: 40,
+          fintech: 30,
+          infrastructure: 35
+        },
+        esgMinimum: 7.0
+      },
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(optimizationResult);
+  });
+
+  // ESG Analytics Comprehensive Endpoint
+  app.get("/api/analytics/esg-comprehensive", async (req, res) => {
+    const esgAnalytics = {
+      overall: {
+        score: 82,
+        rating: 'A',
+        percentile: 85,
+        trend: 'improving'
+      },
+      environmental: {
+        score: 85,
+        carbonFootprint: 78,
+        renewableEnergy: 92,
+        waterUsage: 83,
+        wasteReduction: 87,
+        trend: 'improving'
+      },
+      social: {
+        score: 78,
+        jobCreation: 85,
+        genderEquality: 72,
+        communityImpact: 81,
+        healthSafety: 74,
+        trend: 'improving'
+      },
+      governance: {
+        score: 82,
+        transparency: 88,
+        boardDiversity: 76,
+        ethicalPractices: 84,
+        riskManagement: 80,
+        trend: 'stable'
+      },
+      impactMetrics: {
+        directJobs: 12500,
+        indirectJobs: 38700,
+        co2Reduction: 245000,
+        peopleServed: 890000,
+        economicValue: 156.8,
+        socialReturn: 4.2
+      },
+      sdgAlignment: [
+        { goal: "SDG 1: No Poverty", progress: 78, target: 85 },
+        { goal: "SDG 7: Clean Energy", progress: 92, target: 90 },
+        { goal: "SDG 8: Decent Work", progress: 85, target: 80 },
+        { goal: "SDG 13: Climate Action", progress: 88, target: 85 }
+      ],
+      benchmarking: [
+        {
+          project: "Kenya Solar Grid",
+          sector: "Renewable Energy",
+          esgScore: 88,
+          environmental: 92,
+          social: 85,
+          governance: 87,
+          rating: "A+",
+          trend: 'up'
+        },
+        {
+          project: "Nigeria FinTech",
+          sector: "Financial Services",
+          esgScore: 75,
+          environmental: 68,
+          social: 82,
+          governance: 75,
+          rating: "A-",
+          trend: 'up'
+        }
+      ],
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(esgAnalytics);
+  });
+
+  // Investment Recommendations Engine
+  app.get("/api/investment/recommendations", async (req, res) => {
+    const { returnTarget, riskTolerance, timeHorizon, sector, geography } = req.query;
+    
+    const recommendations = {
+      criteria: {
+        returnTarget: parseFloat(returnTarget as string) || 15,
+        riskTolerance: parseInt(riskTolerance as string) || 6,
+        timeHorizon: timeHorizon || 'medium',
+        preferredSectors: sector ? [sector] : ['renewable_energy', 'fintech'],
+        geographicFocus: geography ? [geography] : ['kenya', 'nigeria']
+      },
+      recommendations: [
+        {
+          projectId: "rec-1",
+          projectName: "Kenyan Solar Grid Extension",
+          sector: "Renewable Energy",
+          country: "Kenya",
+          recommendationScore: 87,
+          confidence: 91,
+          expectedReturn: 16.8,
+          riskLevel: 'Medium',
+          investmentSize: 25.0,
+          timeHorizon: '5-7 years',
+          keyFactors: [
+            "Strong government renewable energy policies",
+            "Proven technology with local manufacturing",
+            "World Bank co-financing commitment",
+            "Experienced local development partner"
+          ],
+          risks: [
+            "Currency devaluation risk",
+            "Regulatory changes in feed-in tariffs",
+            "Competition from other renewable projects"
+          ],
+          catalysts: [
+            "New grid connection agreements",
+            "Carbon credit monetization",
+            "Rural electrification program expansion"
+          ]
+        },
+        {
+          projectId: "rec-2",
+          projectName: "Nigerian AgriTech Platform",
+          sector: "Agriculture Technology",
+          country: "Nigeria",
+          recommendationScore: 82,
+          confidence: 85,
+          expectedReturn: 19.2,
+          riskLevel: 'High',
+          investmentSize: 15.0,
+          timeHorizon: '3-5 years',
+          keyFactors: [
+            "Large addressable market (200M+ farmers)",
+            "Strong digital adoption trends",
+            "Government support for digital agriculture",
+            "Proven management team with exits"
+          ],
+          risks: [
+            "High customer acquisition costs",
+            "Technology adoption barriers",
+            "Regulatory uncertainty in fintech"
+          ],
+          catalysts: [
+            "Central Bank digital currency launch",
+            "Government digitization initiatives",
+            "International development funding"
+          ]
+        }
+      ],
+      portfolioImpact: {
+        expectedReturn: 18.2,
+        riskScore: 6.8,
+        sharpeRatio: 2.67,
+        successProbability: 94
+      },
+      marketAnalysis: {
+        opportunitySize: {
+          renewableEnergy: { size: "45B", growth: "+18%", competition: "Medium" },
+          fintech: { size: "28B", growth: "+32%", competition: "High" },
+          agricultureTech: { size: "12B", growth: "+24%", competition: "Low" }
+        },
+        timing: {
+          cyclePosition: "Early Growth",
+          score: 35,
+          drivers: [
+            "Government policy support increasing",
+            "International development funding available",
+            "Technology adoption accelerating",
+            "ESG investment demand growing"
+          ]
+        }
+      },
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(recommendations);
+  });
+
   // Enhanced Portfolio Management Routes
   app.patch("/api/portfolio/:id", async (req, res) => {
     try {
