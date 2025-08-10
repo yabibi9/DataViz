@@ -9,7 +9,8 @@ import {
   Settings,
   Globe,
   Users,
-  Database
+  Database,
+  Activity
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +24,7 @@ const navigation = [
   { name: 'Enhanced Marketplace', href: '/marketplace/enhanced', icon: Shield },
   { name: 'Portfolio', href: '/portfolio', icon: TrendingUp },
   { name: 'Analytics', href: '/analytics', icon: Database },
+  { name: 'Advanced Analytics', href: '/analytics/advanced', icon: Activity },
   { name: 'Market Data', href: '/market-data', icon: Globe },
   { name: 'Reports', href: '/reports', icon: FileText },
   { name: 'Network', href: '/network', icon: Users },

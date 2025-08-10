@@ -398,6 +398,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Advanced Analytics endpoints for institutional module
+  app.get("/api/analytics/advanced/:tab/:country/:sector/:timeframe", (req, res) => {
+    const { tab, country, sector, timeframe } = req.params;
+    res.json({
+      marketCap: "847",
+      activeProjects: "1,247", 
+      avgReturns: "14.2",
+      riskScore: "7.6",
+      readinessScore: "87",
+      policyStabilityIndex: "72",
+      dataFreshness: "94",
+      esgAssuranceLevel: "Reviewed",
+      tab,
+      country,
+      sector,
+      timeframe
+    });
+  });
+
+  // Project Screener endpoint
+  app.get("/api/projects/screener", (req, res) => {
+    res.json([
+      {
+        id: "kenya-solar-1",
+        title: "Kenya Solar Farm Development",
+        country: "Kenya",
+        sector: "Renewable Energy",
+        stage: "Investment Ready",
+        ticketSize: "$45M",
+        expectedIRR: "14.2%",
+        riskGrade: "A-",
+        flags: ["Data-Vetted", "Hedge Available", "Permits In-Hand"],
+        dataVetted: true,
+        blendedFinance: false,
+        hedgeAvailable: true,
+        permitsInHand: true
+      },
+      {
+        id: "ghana-agri-1",
+        title: "Ghana AgriTech Processing Hub",
+        country: "Ghana",
+        sector: "Agriculture", 
+        stage: "Development",
+        ticketSize: "$28M",
+        expectedIRR: "16.8%",
+        riskGrade: "B+",
+        flags: ["Blended-Finance Fit", "Data-Vetted"],
+        dataVetted: true,
+        blendedFinance: true,
+        hedgeAvailable: false,
+        permitsInHand: false
+      }
+    ]);
+  });
+
+  // Risk Assessment endpoint
+  app.get("/api/risk-assessment/:country/:sector", (req, res) => {
+    const { country, sector } = req.params;
+    res.json({
+      afroRiskRating: 78,
+      subScores: {
+        countryRisk: 85,
+        sectorRisk: 78,
+        counterpartyRisk: 92,
+        constructionRisk: 74,
+        fxLiquidityRisk: 68,
+        legalPermits: 89,
+        esgSafeguards: 81,
+        dataQuality: 94
+      },
+      blendedFinanceImpact: {
+        baseWACC: 8.2,
+        blendedWACC: 6.1,
+        baseDSCR: 1.42,
+        blendedDSCR: 1.67
+      },
+      country,
+      sector
+    });
+  });
+
+  // Policy Tracker endpoint
+  app.get("/api/policy-tracker/:country", (req, res) => {
+    const { country } = req.params;
+    res.json({
+      policyStabilityIndex: 72,
+      outlook: "Stable",
+      recentEvents: [
+        {
+          date: "2025-01-15",
+          country: "Kenya",
+          type: "Tariff Change",
+          description: "Solar FiT increased to $0.12/kWh (+8%)",
+          impact: "Positive",
+          source: "Energy Regulatory Commission"
+        },
+        {
+          date: "2025-01-08", 
+          country: "Nigeria",
+          type: "FX Regulation",
+          description: "New repatriation guidelines for renewable energy projects",
+          impact: "Neutral",
+          source: "Central Bank of Nigeria"
+        }
+      ],
+      country
+    });
+  });
+
+  // FX Data endpoint
+  app.get("/api/fx-data", (req, res) => {
+    res.json({
+      rates: [
+        { pair: "USD/NGN", spot: "461.25", change: "-0.8%", vol: "12.3%" },
+        { pair: "USD/KES", spot: "127.45", change: "+0.3%", vol: "8.7%" },
+        { pair: "USD/GHS", spot: "12.85", change: "-1.2%", vol: "15.2%" },
+        { pair: "USD/RWF", spot: "1,285", change: "+0.1%", vol: "6.1%" }
+      ],
+      hedgeCalculator: {
+        coverageRatio: 75,
+        hedgeCost: 2.3,
+        hedgedDSCR: 1.52
+      }
+    });
+  });
+
   // Reports Routes
   app.get("/api/reports", async (req, res) => {
     try {

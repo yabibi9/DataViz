@@ -10,6 +10,7 @@ import { LayoutShell } from '@/components/layout/LayoutShell';
 import AfroRiskApp from './AfroRiskAppSimple';
 import { DashboardUnified } from './pages/DashboardUnified';
 import { AnalyticsUnified } from './pages/AnalyticsUnified';
+import { AdvancedAnalytics } from './pages/AdvancedAnalytics';
 import { ProjectsListUnified } from './pages/ProjectsListUnified';
 import { PortfolioUnified } from './pages/PortfolioUnified';
 import { Marketplace } from './pages/MarketplaceNew';
@@ -29,6 +30,7 @@ function App() {
                 <Route path="/" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
                 <Route path="/dashboard" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
                 <Route path="/analytics" element={<LayoutShell><AnalyticsUnified /></LayoutShell>} />
+                <Route path="/analytics/advanced" element={<LayoutShell><AdvancedAnalytics /></LayoutShell>} />
                 <Route path="/market-data" element={<LayoutShell><AnalyticsUnified /></LayoutShell>} />
                 <Route path="/projects" element={<LayoutShell><ProjectsListUnified /></LayoutShell>} />
                 <Route path="/marketplace" element={<LayoutShell><Marketplace /></LayoutShell>} />
