@@ -1,0 +1,48 @@
+•	Output: afr_score (0..100), confidence_pct, pillar_breakdown
+	•	Store as a new row in ratings with methodology_version = "1.0.0"
+	•	Add workers/jobs.py: recompute_rating(project_id) to run async
+
+Data Provenance & Confidence
+	•	Every numeric field can carry source, last_verified_at, verifier_id.
+	•	Compute confidence_pct as a function of freshness (≤90 days), verification status (self‑reported / reviewed / audited), and source tier.
+
+Background Jobs
+	•	Rating recompute on project update
+	•	Policy event ingestor (poll RSS / manual CSV drops)
+	•	Export builder (CSV/XLSX/PDF)
+	•	Notification digests (weekly: “policy changes in your saved countries”)
+
+Use Redis RQ/Celery worker with a separate process.
+
+Caching
+	•	Cache /v1/projects responses by filter hash for 60–120s in Redis.
+	•	Cache per‑project rating for 5 min; bust on updates.
+
+Validation & Security
+	•	Pydantic schema validation; strict typing; enum validation (sector, country codes).
+	•	JWT auth with role checks in dependency (deps.py).
+	•	Rate limit public endpoints (basic middleware or use Redis token bucket).
+	•	CORS configured for your frontend origin.
+
+Exports
+	•	Implement CSV/XLSX with pandas or openpyxl; PDF via WeasyPrint or ReportLab.
+	•	Respect filters/sort; include Afrorisk score + readiness in the export.
+
+Monitoring & Audit
+	•	Structured logs (JSON) with request id.
+	•	audit_log entry on create/update/delete of projects, ratings, policy events.
+	•	Health endpoint: GET /healthz returns DB/Redis status.
+
+Tests (must pass)
+	•	Auth flow, RBAC on project edit
+	•	Projects listing filters + sort + pagination
+	•	Rating recompute job writes a row and updates latest
+	•	Search (q) returns fuzzy matches
+	•	Export endpoint returns non‑empty file
+
+Acceptance Criteria
+	•	Marketplace page can call /v1/projects with filters and sort and render in <300ms (warm cache).
+	•	Each project returns: Afrorisk score, confidence, readiness_pct, flags, core stats.
+	•	Analysts can post policy events and recompute ratings.
+	•	Developers can upload mandatory docs; projects not fully verified cannot be marked is_vetted=true.
+	•	All changes recorded in audit_log.
