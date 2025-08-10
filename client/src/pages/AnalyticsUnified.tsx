@@ -9,6 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EnterpriseMetricsGrid } from "@/components/analytics/EnterpriseMetricsGrid";
+import { RealTimeDataStreaming } from "@/components/analytics/RealTimeDataStreaming";
+import { AdvancedVisualization } from "@/components/analytics/AdvancedVisualization";
+import { SystemHealthDashboard } from "@/components/analytics/SystemHealthDashboard";
 import { 
   BarChart3, 
   TrendingUp, 
@@ -54,6 +58,11 @@ export function AnalyticsUnified() {
   const { data: liveData, isLoading: isLoadingLive } = useQuery({
     queryKey: ["/api/live-market-data"],
     refetchInterval: 10000, // More frequent for live data
+  });
+
+  const { data: marketIndicators } = useQuery({
+    queryKey: ["/api/analytics/market-indicators"],
+    refetchInterval: 15000,
   });
 
   if (isLoading) {
@@ -225,6 +234,28 @@ export function AnalyticsUnified() {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
+            {/* Enterprise Metrics Grid */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Enterprise Analytics</h3>
+              <EnterpriseMetricsGrid data={marketIndicators} />
+            </div>
+
+            {/* Real-time Data Streaming */}
+            <div className="space-y-4">
+              <RealTimeDataStreaming />
+            </div>
+
+            {/* Advanced Visualizations */}
+            <div className="space-y-4">
+              <AdvancedVisualization />
+            </div>
+
+            {/* System Health Dashboard */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">System Performance</h3>
+              <SystemHealthDashboard />
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
