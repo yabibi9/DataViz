@@ -25,12 +25,19 @@ import {
 export function DashboardUnified() {
   const [selectedPeriod, setSelectedPeriod] = useState('30d');
 
-  const { data: dashboardData, isLoading, error, refetch } = useQuery({
+  const { data: dashboardData, isLoading, error, refetch } = useQuery<{
+    stats: {
+      totalProjects: number;
+      totalInvestments: string;
+      portfolioCompanies: number;
+      avgRiskScore: string;
+    };
+  }>({
     queryKey: ["/api/dashboard", selectedPeriod],
   });
 
-  const { data: featuredProjects, isLoading: isLoadingProjects } = useQuery({
-    queryKey: ["/api/projects", { featured: true, limit: 4 }],
+  const { data: featuredProjects = [], isLoading: isLoadingProjects } = useQuery<any[]>({
+    queryKey: ["/api/projects?featured=true&limit=4"],
   });
 
   if (isLoading) {
@@ -162,7 +169,7 @@ export function DashboardUnified() {
       >
         {isLoadingProjects ? (
           <LoadingGrid count={4} columns={4} />
-        ) : featuredProjects?.length > 0 ? (
+        ) : Array.isArray(featuredProjects) && featuredProjects.length > 0 ? (
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {featuredProjects.slice(0, 4).map((project: any) => (
