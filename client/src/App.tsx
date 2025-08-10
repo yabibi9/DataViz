@@ -8,8 +8,10 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LayoutShell } from '@/components/layout/LayoutShell';
 import AfroRiskApp from './AfroRiskAppSimple';
-import AdvancedAnalytics from './pages/AdvancedAnalytics';
-import ProjectsList from './pages/ProjectsList';
+import { DashboardUnified } from './pages/DashboardUnified';
+import { AnalyticsUnified } from './pages/AnalyticsUnified';
+import { ProjectsListUnified } from './pages/ProjectsListUnified';
+import { PortfolioUnified } from './pages/PortfolioUnified';
 import { Marketplace } from './pages/MarketplaceNew';
 import { EnhancedMarketplace } from './pages/EnhancedMarketplaceNew';
 import ProjectDetails from './pages/ProjectDetails';
@@ -23,17 +25,18 @@ function App() {
           <ToastProvider>
             <BrowserRouter>
               <Routes>
-                {/* Routes that use LayoutShell */}
+                {/* Unified routes with consistent LayoutShell */}
+                <Route path="/" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
+                <Route path="/dashboard" element={<LayoutShell><DashboardUnified /></LayoutShell>} />
+                <Route path="/analytics" element={<LayoutShell><AnalyticsUnified /></LayoutShell>} />
+                <Route path="/projects" element={<LayoutShell><ProjectsListUnified /></LayoutShell>} />
                 <Route path="/marketplace" element={<LayoutShell><Marketplace /></LayoutShell>} />
                 <Route path="/marketplace/enhanced" element={<LayoutShell><EnhancedMarketplace /></LayoutShell>} />
-                <Route path="/portfolio" element={<LayoutShell><AfroRiskApp /></LayoutShell>} />
-                <Route path="/analytics" element={<LayoutShell><AdvancedAnalytics /></LayoutShell>} />
-                <Route path="/projects" element={<LayoutShell><ProjectsList /></LayoutShell>} />
+                <Route path="/portfolio" element={<LayoutShell><PortfolioUnified /></LayoutShell>} />
                 <Route path="/projects/:id" element={<LayoutShell><ProjectDetails /></LayoutShell>} />
                 
-                {/* Legacy routes without LayoutShell */}
-                <Route path="/" element={<AfroRiskApp />} />
-                <Route path="/dashboard" element={<AfroRiskApp />} />
+                {/* Legacy standalone route for comparison */}
+                <Route path="/legacy" element={<AfroRiskApp />} />
                 
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
