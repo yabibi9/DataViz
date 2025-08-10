@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -390,7 +390,12 @@ export function AdvancedDrillDown() {
     refetchInterval: 300000,
   });
 
-  const mockHierarchy: DrillDownLevel[] = [
+  const { data: detailedMetricsData } = useQuery({
+    queryKey: ["/api/analytics/detailed-metrics"],
+    refetchInterval: 300000,
+  });
+
+  const hierarchyData = drillDownData?.hierarchy || [
     {
       id: "africa-overview",
       title: "Africa Investment Overview",
@@ -482,7 +487,7 @@ export function AdvancedDrillDown() {
     }
   ];
 
-  const mockDetailedMetrics: DetailedMetric[] = [
+  const detailedMetrics = detailedMetricsData?.metrics || [
     {
       name: "Total Investment Volume",
       value: "2.84B",
@@ -547,8 +552,27 @@ export function AdvancedDrillDown() {
     setExpandedNodes(newExpanded);
   };
 
+  const { mutate: navigateDrillDown } = useMutation({
+    mutationFn: async (params: { nodeId: string; level: number; filters: any }) => {
+      const response = await fetch("/api/analytics/drill-down/navigate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      console.log("Drill-down navigation completed:", data);
+    },
+  });
+
   const handleDrillDown = (level: DrillDownLevel) => {
     setSelectedLevel(level);
+    navigateDrillDown({
+      nodeId: level.id,
+      level: level.level,
+      filters: { type: level.type || "general" }
+    });
   };
 
   if (isLoading) {

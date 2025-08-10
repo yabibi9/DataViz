@@ -74,7 +74,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/portfolio/investments", async (req, res) => {
     try {
-      const investments = [];
+      const investments: any[] = [];
       res.json(investments);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch investments" });
@@ -489,7 +489,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     };
 
-    const country = countryDatabase[countryName];
+    const country = (countryDatabase as any)[countryName];
     if (!country) {
       return res.status(404).json({ error: "Country not found" });
     }
@@ -1692,6 +1692,338 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(forecastingData);
   });
 
+  // Drill-Down Structure Data
+  app.get("/api/analytics/drill-down-structure", async (req, res) => {
+    const drillDownStructure = {
+      hierarchy: [
+        {
+          id: "africa-overview",
+          title: "Africa Investment Overview",
+          level: 1,
+          type: "continent",
+          value: 2847.3,
+          unit: "USD Million",
+          change: 12.4,
+          children: [
+            {
+              id: "east-africa",
+              title: "East Africa Region",
+              level: 2,
+              type: "region",
+              value: 1240.5,
+              unit: "USD Million",
+              change: 18.2,
+              children: [
+                {
+                  id: "kenya-analysis",
+                  title: "Kenya Market Analysis",
+                  level: 3,
+                  type: "country",
+                  value: 485.7,
+                  unit: "USD Million",
+                  change: 24.8,
+                  children: [
+                    {
+                      id: "kenya-fintech",
+                      title: "Kenya FinTech Sector",
+                      level: 4,
+                      type: "sector",
+                      value: 156.2,
+                      unit: "USD Million",
+                      change: 35.6,
+                      children: []
+                    },
+                    {
+                      id: "kenya-renewable",
+                      title: "Kenya Renewable Energy",
+                      level: 4,
+                      type: "sector",
+                      value: 198.4,
+                      unit: "USD Million",
+                      change: 28.3,
+                      children: []
+                    }
+                  ]
+                },
+                {
+                  id: "ethiopia-analysis",
+                  title: "Ethiopia Market Analysis", 
+                  level: 3,
+                  type: "country",
+                  value: 324.1,
+                  unit: "USD Million",
+                  change: 15.7,
+                  children: []
+                }
+              ]
+            },
+            {
+              id: "west-africa",
+              title: "West Africa Region",
+              level: 2,
+              type: "region", 
+              value: 892.4,
+              unit: "USD Million",
+              change: 8.9,
+              children: [
+                {
+                  id: "nigeria-analysis",
+                  title: "Nigeria Market Analysis",
+                  level: 3,
+                  type: "country",
+                  value: 512.7,
+                  unit: "USD Million",
+                  change: 11.2,
+                  children: []
+                },
+                {
+                  id: "ghana-analysis",
+                  title: "Ghana Market Analysis",
+                  level: 3,
+                  type: "country",
+                  value: 285.3,
+                  unit: "USD Million",
+                  change: 6.8,
+                  children: []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(drillDownStructure);
+  });
+
+  // Advanced Analytics Interactive Endpoints
+  app.get("/api/analytics/detailed-metrics", async (req, res) => {
+    const detailedMetrics = {
+      metrics: [
+        {
+          name: "Total Investment Volume",
+          value: 2847.3,
+          unit: "Million USD",
+          change: 12.4,
+          trend: "up",
+          details: "Cross-sector investment flows in Q1 2025",
+          category: "investment",
+          subcategories: [
+            { name: "Private Equity", value: 1240.5, change: 18.2 },
+            { name: "Infrastructure", value: 892.1, change: 8.7 },
+            { name: "Green Bonds", value: 714.7, change: 25.3 }
+          ]
+        },
+        {
+          name: "Risk-Adjusted Returns",
+          value: 14.8,
+          unit: "Percentage",
+          change: 2.3,
+          trend: "up",
+          details: "Portfolio-weighted average returns adjusted for AfroRisk score",
+          category: "performance",
+          subcategories: [
+            { name: "Low Risk", value: 8.2, change: 1.4 },
+            { name: "Medium Risk", value: 14.8, change: 2.3 },
+            { name: "High Risk", value: 22.6, change: 3.7 }
+          ]
+        },
+        {
+          name: "ESG Compliance Score",
+          value: 87.4,
+          unit: "Score (0-100)",
+          change: 4.2,
+          trend: "up",
+          details: "Environmental, Social, Governance weighted compliance",
+          category: "esg",
+          subcategories: [
+            { name: "Environmental", value: 89.1, change: 5.2 },
+            { name: "Social", value: 86.7, change: 3.8 },
+            { name: "Governance", value: 86.4, change: 3.6 }
+          ]
+        }
+      ],
+      correlations: [
+        { metric1: "Investment Volume", metric2: "GDP Growth", correlation: 0.72 },
+        { metric1: "Risk Score", metric2: "Return Rate", correlation: 0.68 },
+        { metric1: "ESG Score", metric2: "Investor Interest", correlation: 0.84 }
+      ],
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(detailedMetrics);
+  });
+
+  // Interactive Drill-Down Data Processing
+  app.post("/api/analytics/drill-down/navigate", async (req, res) => {
+    const { nodeId, level, filters } = req.body;
+    
+    const navigationResult = {
+      nodeId,
+      level,
+      data: {
+        metrics: [
+          {
+            name: "Sector Performance",
+            value: 847.3,
+            breakdown: [
+              { category: "Renewable Energy", value: 285.4, weight: 33.7 },
+              { category: "Agriculture Tech", value: 178.9, weight: 21.1 },
+              { category: "FinTech", value: 152.7, weight: 18.0 },
+              { category: "Infrastructure", value: 135.2, weight: 16.0 },
+              { category: "Healthcare", value: 95.1, weight: 11.2 }
+            ]
+          }
+        ],
+        visualizations: [
+          {
+            type: "treemap",
+            data: { sectors: 8, countries: 12, projects: 445 },
+            config: { depth: level, interactive: true }
+          },
+          {
+            type: "heatmap", 
+            data: { matrix: "risk_return", dimensions: "54x8" },
+            config: { colorScale: "viridis", responsive: true }
+          }
+        ],
+        interactions: {
+          canDrillDown: level < 3,
+          availableFilters: ["sector", "country", "risk_level", "time_period"],
+          exportFormats: ["csv", "xlsx", "pdf"]
+        }
+      },
+      timestamp: new Date().toISOString()
+    };
+    
+    res.json(navigationResult);
+  });
+
+  // Market Data Real-Time Updates
+  app.get("/api/market-data/real-time/:symbol", async (req, res) => {
+    const { symbol } = req.params;
+    
+    const realTimeData = {
+      symbol: symbol.toUpperCase(),
+      price: 245.67 + (Math.random() - 0.5) * 10,
+      change: (Math.random() - 0.5) * 20,
+      volume: Math.floor(Math.random() * 5000000) + 1000000,
+      timestamp: new Date().toISOString(),
+      orderBook: {
+        bids: Array.from({ length: 5 }, (_, i) => ({
+          price: 245.67 - (i + 1) * 0.05,
+          quantity: Math.floor(Math.random() * 2000) + 500
+        })),
+        asks: Array.from({ length: 5 }, (_, i) => ({
+          price: 245.67 + (i + 1) * 0.05,
+          quantity: Math.floor(Math.random() * 2000) + 500
+        }))
+      }
+    };
+    
+    res.json(realTimeData);
+  });
+
+  // Data Intelligence Interactive Actions
+  app.post("/api/data-intelligence/run-quality-check", async (req, res) => {
+    const { dataSource, checkType } = req.body;
+    
+    const qualityCheckResult = {
+      checkId: `qc_${Date.now()}`,
+      dataSource: dataSource || "all",
+      checkType: checkType || "comprehensive",
+      results: {
+        completeness: Math.random() * 10 + 90,
+        accuracy: Math.random() * 8 + 92,
+        timeliness: Math.random() * 15 + 85,
+        consistency: Math.random() * 12 + 88,
+        anomaliesDetected: Math.floor(Math.random() * 5),
+        recordsProcessed: Math.floor(Math.random() * 100000) + 500000
+      },
+      recommendations: [
+        "Review data validation rules for improved accuracy",
+        "Implement automated anomaly detection alerts",
+        "Consider increasing data refresh frequency",
+        "Optimize data pipeline for reduced latency"
+      ],
+      status: "completed",
+      executionTime: Math.floor(Math.random() * 30) + 10,
+      timestamp: new Date().toISOString()
+    };
+    
+    setTimeout(() => {
+      res.json(qualityCheckResult);
+    }, 2000); // Simulate processing time
+  });
+
+  // Institutional Actions and Updates
+  app.post("/api/institutional/update-compliance", async (req, res) => {
+    const { framework, requirements } = req.body;
+    
+    const complianceUpdate = {
+      framework: framework || "Basel III",
+      status: "updated",
+      newScore: Math.floor(Math.random() * 10) + 90,
+      changesApplied: requirements?.length || 3,
+      nextReviewDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
+      auditTrail: {
+        updatedBy: "system",
+        timestamp: new Date().toISOString(),
+        changes: [
+          "Capital adequacy ratio recalculated",
+          "Liquidity coverage updated",
+          "Risk assessment refreshed"
+        ]
+      }
+    };
+    
+    res.json(complianceUpdate);
+  });
+
+  // Forecasting Model Training
+  app.post("/api/forecasting/retrain-model", async (req, res) => {
+    const { modelId, parameters } = req.body;
+    
+    // Simulate model training process
+    const trainingJob = {
+      jobId: `train_${Date.now()}`,
+      modelId: modelId || "model-1",
+      status: "started",
+      progress: 0,
+      estimatedTime: "15 minutes",
+      parameters: parameters || {},
+      timestamp: new Date().toISOString()
+    };
+    
+    res.json(trainingJob);
+    
+    // Simulate training progress updates (in real app, this would be WebSocket)
+    setTimeout(() => {
+      (trainingJob as any).progress = 100;
+      (trainingJob as any).status = "completed";
+      (trainingJob as any).newAccuracy = Math.random() * 5 + 85;
+    }, 5000);
+  });
+
+  // Market Data Interactive Updates
+  app.post("/api/market-data/update-alert", async (req, res) => {
+    const { symbol, threshold, type, enabled } = req.body;
+    
+    const alertUpdate = {
+      id: `alert_${Date.now()}`,
+      symbol: symbol || "NGAS",
+      threshold: threshold || 250.0,
+      type: type || "price_above",
+      enabled: enabled !== false,
+      status: "updated",
+      timestamp: new Date().toISOString(),
+      message: `Alert ${enabled !== false ? 'enabled' : 'disabled'} for ${symbol} ${type} ${threshold}`
+    };
+    
+    res.json(alertUpdate);
+  });
+
   // Enhanced Portfolio Management Routes
   app.patch("/api/portfolio/:id", async (req, res) => {
     try {
@@ -2501,7 +2833,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         disclaimer: 'AfroRisk Rating is proprietary to AfroRisk Solutions. Methodology available to institutional clients.'
       });
     } catch (error) {
-      res.status(500).json({ error: 'Rating calculation failed', details: error.message });
+      res.status(500).json({ error: 'Rating calculation failed', details: (error as Error).message });
     }
   });
 

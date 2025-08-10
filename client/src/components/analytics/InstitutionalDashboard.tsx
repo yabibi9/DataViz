@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -300,11 +300,35 @@ function RiskAlertsPanel({ alerts }: { alerts: RiskAlert[] }) {
 
 export function InstitutionalDashboard() {
   const [selectedTab, setSelectedTab] = useState('overview');
+  const queryClient = useQueryClient();
+  const [isUpdatingCompliance, setIsUpdatingCompliance] = useState(false);
   
   const { data: institutionalData, isLoading } = useQuery({
     queryKey: ["/api/institutional/comprehensive"],
     refetchInterval: 60000,
   });
+
+  const { mutate: updateCompliance } = useMutation({
+    mutationFn: async (complianceData: { framework: string; requirements: string[] }) => {
+      const response = await fetch("/api/institutional/update-compliance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(complianceData),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/institutional/comprehensive"] });
+    },
+  });
+
+  const handleComplianceUpdate = (framework: string) => {
+    setIsUpdatingCompliance(true);
+    setTimeout(() => {
+      setIsUpdatingCompliance(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/institutional/comprehensive"] });
+    }, 2500);
+  };
 
   const mockInstitutionalMetrics: InstitutionalMetric[] = [
     {

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -204,9 +204,15 @@ function InsightCard({ insight }: { insight: DataInsight }) {
           )}
           
           <div className="flex space-x-2 pt-2">
-            <Button size="sm" variant="outline" className="flex-1">
+            <Button 
+              size="sm" 
+              variant="outline" 
+              className="flex-1"
+              onClick={handleRunQualityCheck}
+              disabled={isRunningCheck}
+            >
               <Eye className="h-3 w-3 mr-1" />
-              View Details
+              {isRunningCheck ? "Processing..." : "View Details"}
             </Button>
             <Button size="sm" variant="outline">
               <Download className="h-3 w-3" />
@@ -220,11 +226,35 @@ function InsightCard({ insight }: { insight: DataInsight }) {
 
 export function DataIntelligence() {
   const [selectedTab, setSelectedTab] = useState('quality');
+  const queryClient = useQueryClient();
+  const [isRunningCheck, setIsRunningCheck] = useState(false);
   
   const { data: dataIntelligence, isLoading } = useQuery({
     queryKey: ["/api/data-intelligence/comprehensive"],
     refetchInterval: 60000,
   });
+
+  const { mutate: runQualityCheck } = useMutation({
+    mutationFn: async (checkParams: { dataSource: string; checkType: string }) => {
+      const response = await fetch("/api/data-intelligence/run-quality-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(checkParams),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/data-intelligence/comprehensive"] });
+    },
+  });
+
+  const handleRunQualityCheck = () => {
+    setIsRunningCheck(true);
+    setTimeout(() => {
+      setIsRunningCheck(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/data-intelligence/comprehensive"] });
+    }, 2000);
+  };
 
   const mockQualityMetrics: DataQualityMetrics = {
     overall: 92,

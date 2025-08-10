@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -293,13 +293,24 @@ function PredictiveInsightsPanel({ insights }: { insights: PredictiveInsight[] }
               )}
 
               <div className="flex space-x-2 pt-2">
-                <Button size="sm" variant="outline" className="flex-1">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="flex-1"
+                  onClick={() => handleModelRetrain("model-1")}
+                  disabled={isRetrainingModel}
+                >
                   <LineChart className="h-3 w-3 mr-1" />
-                  View Analysis
+                  {isRetrainingModel ? "Training..." : "View Analysis"}
                 </Button>
-                <Button size="sm" variant="outline">
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => handleModelRetrain("model-1")}
+                  disabled={isRetrainingModel}
+                >
                   <Target className="h-3 w-3 mr-1" />
-                  Act On
+                  Retrain Model
                 </Button>
               </div>
             </div>
@@ -313,11 +324,35 @@ function PredictiveInsightsPanel({ insights }: { insights: PredictiveInsight[] }
 export function AdvancedForecasting() {
   const [selectedTab, setSelectedTab] = useState('models');
   const [timeHorizon, setTimeHorizon] = useState('3m');
+  const queryClient = useQueryClient();
+  const [isRetrainingModel, setIsRetrainingModel] = useState(false);
   
   const { data: forecastingData, isLoading } = useQuery({
     queryKey: ["/api/forecasting/comprehensive", timeHorizon],
     refetchInterval: 300000,
   });
+
+  const { mutate: retrainModel } = useMutation({
+    mutationFn: async (modelData: { modelId: string; parameters: object }) => {
+      const response = await fetch("/api/forecasting/retrain-model", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(modelData),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/forecasting/comprehensive", timeHorizon] });
+    },
+  });
+
+  const handleModelRetrain = (modelId: string) => {
+    setIsRetrainingModel(true);
+    setTimeout(() => {
+      setIsRetrainingModel(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/forecasting/comprehensive", timeHorizon] });
+    }, 3000);
+  };
 
   const mockForecastModels: ForecastModel[] = [
     {

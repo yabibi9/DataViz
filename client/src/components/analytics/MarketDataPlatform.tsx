@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -295,12 +295,36 @@ export function MarketDataPlatform() {
   const [selectedTab, setSelectedTab] = useState('overview');
   const [isPaused, setIsPaused] = useState(false);
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
+  const queryClient = useQueryClient();
   
   const { data: marketData, isLoading } = useQuery({
     queryKey: ["/api/market-data/comprehensive"],
     refetchInterval: isPaused ? false : 5000,
     refetchIntervalInBackground: true,
   });
+
+  const { mutate: updateAlert } = useMutation({
+    mutationFn: async (alertData: any) => {
+      const response = await fetch("/api/market-data/update-alert", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(alertData),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/market-data/comprehensive"] });
+    },
+  });
+
+  const handleAlertToggle = (symbol: string, enabled: boolean) => {
+    updateAlert({
+      symbol,
+      threshold: 250.0,
+      type: "price_above",
+      enabled
+    });
+  };
 
   // Update timestamp when data changes
   useEffect(() => {
