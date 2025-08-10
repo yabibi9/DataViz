@@ -25,7 +25,13 @@ import {
   MapPin,
   Filter,
   Eye,
-  AlertCircle
+  AlertCircle,
+  ChevronRight,
+  ArrowLeft,
+  Briefcase,
+  TrendingDown,
+  Building,
+  Users
 } from "lucide-react";
 
 export function AnalyticsUnified() {
@@ -313,46 +319,7 @@ export function AnalyticsUnified() {
           </TabsContent>
 
           <TabsContent value="countries" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Country Performance</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {[
-                    { country: 'Nigeria', flag: '🇳🇬', gdp: '+3.2%', projects: 234, investment: '$1.2B', risk: '6.8' },
-                    { country: 'Kenya', flag: '🇰🇪', gdp: '+5.1%', projects: 189, investment: '$890M', risk: '7.2' },
-                    { country: 'Ghana', flag: '🇬🇭', gdp: '+4.3%', projects: 156, investment: '$670M', risk: '7.0' },
-                    { country: 'South Africa', flag: '🇿🇦', gdp: '+2.8%', projects: 198, investment: '$1.1B', risk: '6.5' },
-                    { country: 'Ethiopia', flag: '🇪🇹', gdp: '+6.2%', projects: 134, investment: '$540M', risk: '5.8' }
-                  ].map((country) => (
-                    <div key={country.country} className="flex items-center justify-between p-4 border border-border rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <span className="text-2xl">{country.flag}</span>
-                        <div>
-                          <div className="font-medium">{country.country}</div>
-                          <div className="text-sm text-muted-foreground">GDP Growth: {country.gdp}</div>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-3 gap-6 text-center">
-                        <div>
-                          <div className="text-sm text-muted-foreground">Projects</div>
-                          <div className="font-medium">{country.projects}</div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-muted-foreground">Investment</div>
-                          <div className="font-medium">{country.investment}</div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-muted-foreground">Risk Score</div>
-                          <div className="font-medium">{country.risk}/10</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <CountryPerformanceSection />
           </TabsContent>
 
           <TabsContent value="risk" className="space-y-6">

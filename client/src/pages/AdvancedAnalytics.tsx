@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageSection } from "@/components/ui/PageSection";
@@ -270,11 +270,11 @@ export function AdvancedAnalytics() {
               <div className="font-medium text-center">Technology</div>
               <div className="font-medium text-center">Healthcare</div>
               
-              {['Nigeria', 'Kenya', 'Ghana', 'Rwanda', 'South Africa'].map((country) => (
-                <>
-                  <div key={country} className="font-medium py-2">{country}</div>
+              {['Nigeria', 'Kenya', 'Ghana', 'Rwanda', 'South Africa'].map((country, countryIdx) => (
+                <React.Fragment key={`country-row-${countryIdx}`}>
+                  <div className="font-medium py-2">{country}</div>
                   {['renewable-energy', 'agriculture', 'infrastructure', 'technology', 'healthcare'].map((sector, idx) => (
-                    <div key={`${country}-${sector}`} className="p-2 rounded border text-center">
+                    <div key={`${country}-${sector}-${idx}`} className="p-2 rounded border text-center">
                       <div className="font-bold text-green-600">A-</div>
                       <div className="text-xs text-muted-foreground">12-15%</div>
                       <div className="w-full bg-muted rounded-full h-1 mt-1">
@@ -282,7 +282,7 @@ export function AdvancedAnalytics() {
                       </div>
                     </div>
                   ))}
-                </>
+                </React.Fragment>
               ))}
             </div>
           </PageSection>
