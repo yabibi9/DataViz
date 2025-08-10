@@ -319,7 +319,57 @@ export function AnalyticsUnified() {
           </TabsContent>
 
           <TabsContent value="countries" className="space-y-6">
-            <CountryPerformanceSection />
+            <Card>
+              <CardHeader>
+                <CardTitle>Country Performance</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Click on any country to view detailed investment landscape analysis
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    { country: 'Nigeria', flag: '🇳🇬', gdp: '+3.2%', projects: 234, investment: '$1.2B', risk: '6.8' },
+                    { country: 'Kenya', flag: '🇰🇪', gdp: '+5.1%', projects: 189, investment: '$890M', risk: '7.2' },
+                    { country: 'Ghana', flag: '🇬🇭', gdp: '+4.3%', projects: 156, investment: '$670M', risk: '7.0' },
+                    { country: 'South Africa', flag: '🇿🇦', gdp: '+2.8%', projects: 198, investment: '$1.1B', risk: '6.5' },
+                    { country: 'Ethiopia', flag: '🇪🇹', gdp: '+6.2%', projects: 134, investment: '$540M', risk: '5.8' }
+                  ].map((countryData) => (
+                    <div 
+                      key={countryData.country} 
+                      className="flex items-center justify-between p-4 border border-border rounded-lg hover:shadow-md transition-shadow cursor-pointer hover:border-blue-300"
+                      onClick={() => {
+                        // TODO: Implement detailed country drill-down
+                        alert(`Detailed analysis for ${countryData.country} coming soon!`);
+                      }}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <span className="text-2xl">{countryData.flag}</span>
+                        <div>
+                          <div className="font-medium">{countryData.country}</div>
+                          <div className="text-sm text-muted-foreground">GDP Growth: {countryData.gdp}</div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-6 text-center">
+                        <div>
+                          <div className="text-sm text-muted-foreground">Projects</div>
+                          <div className="font-medium">{countryData.projects}</div>
+                        </div>
+                        <div>
+                          <div className="text-sm text-muted-foreground">Investment</div>
+                          <div className="font-medium">{countryData.investment}</div>
+                        </div>
+                        <div>
+                          <div className="text-sm text-muted-foreground">Risk Score</div>
+                          <div className="font-medium">{countryData.risk}/10</div>
+                        </div>
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="risk" className="space-y-6">
