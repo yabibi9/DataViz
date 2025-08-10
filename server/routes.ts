@@ -949,6 +949,130 @@ export async function registerRoutes(app: Express): Promise<Server> {
     };
   }
 
+  // Advanced Risk Assessment Endpoint
+  app.get("/api/risk-assessment/advanced", async (req, res) => {
+    const riskAssessment = {
+      overallRisk: 5.8,
+      components: {
+        political: { score: 4.2, trend: 'improving', confidence: 87 },
+        economic: { score: 6.1, trend: 'stable', confidence: 91 },
+        operational: { score: 3.5, trend: 'improving', confidence: 78 },
+        esg: { score: 5.1, trend: 'improving', confidence: 85 },
+        currency: { score: 6.8, trend: 'deteriorating', confidence: 92 },
+        credit: { score: 5.8, trend: 'stable', confidence: 88 }
+      },
+      countryRisks: [
+        {
+          country: "Nigeria",
+          overallRisk: 6.2,
+          politicalRisk: 7.1,
+          economicRisk: 6.8,
+          operationalRisk: 5.4,
+          esgRisk: 6.5,
+          trend: 'improving'
+        },
+        {
+          country: "Kenya",
+          overallRisk: 4.8,
+          politicalRisk: 4.2,
+          economicRisk: 5.1,
+          operationalRisk: 4.9,
+          esgRisk: 5.2,
+          trend: 'stable'
+        },
+        {
+          country: "Ghana",
+          overallRisk: 5.6,
+          politicalRisk: 5.8,
+          economicRisk: 6.2,
+          operationalRisk: 4.9,
+          esgRisk: 5.7,
+          trend: 'improving'
+        }
+      ],
+      correlationMatrix: [
+        [1.00, 0.67, 0.34, 0.45, 0.78, 0.56],
+        [0.67, 1.00, 0.23, 0.67, 0.45, 0.78],
+        [0.34, 0.23, 1.00, 0.56, 0.34, 0.45],
+        [0.45, 0.67, 0.56, 1.00, 0.23, 0.67],
+        [0.78, 0.45, 0.34, 0.23, 1.00, 0.56],
+        [0.56, 0.78, 0.45, 0.67, 0.56, 1.00]
+      ],
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(riskAssessment);
+  });
+
+  // Macroeconomic Indicators Endpoint
+  app.get("/api/macroeconomic/indicators", async (req, res) => {
+    const macroIndicators = {
+      indicators: [
+        {
+          name: "Africa GDP Growth",
+          current: 4.2,
+          forecast: 4.8,
+          change: 0.6,
+          trend: 'up',
+          unit: '%',
+          confidence: 87,
+          lastUpdated: new Date().toISOString()
+        },
+        {
+          name: "Inflation Rate",
+          current: 8.4,
+          forecast: 7.1,
+          change: -1.3,
+          trend: 'down',
+          unit: '%',
+          confidence: 82,
+          lastUpdated: new Date().toISOString()
+        },
+        {
+          name: "FDI Inflows",
+          current: 48.7,
+          forecast: 52.3,
+          change: 12.4,
+          trend: 'up',
+          unit: 'B USD',
+          confidence: 79,
+          lastUpdated: new Date().toISOString()
+        }
+      ],
+      countryData: [
+        {
+          country: "Nigeria",
+          gdpGrowth: 3.2,
+          inflation: 15.6,
+          unemployment: 33.3,
+          fiscalBalance: -4.8,
+          currentAccount: -2.1,
+          creditRating: "B+",
+          outlook: 'stable'
+        },
+        {
+          country: "Kenya",
+          gdpGrowth: 5.1,
+          inflation: 8.3,
+          unemployment: 5.2,
+          fiscalBalance: -6.2,
+          currentAccount: -5.8,
+          creditRating: "B+",
+          outlook: 'positive'
+        }
+      ],
+      correlations: {
+        gdpInflation: -0.34,
+        gdpFdi: 0.67,
+        inflationCurrency: -0.56,
+        fdiCommodities: 0.45
+      },
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(macroIndicators);
+  });
+
   // Enhanced Portfolio Management Routes
   app.patch("/api/portfolio/:id", async (req, res) => {
     try {

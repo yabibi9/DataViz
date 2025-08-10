@@ -13,6 +13,9 @@ import { EnterpriseMetricsGrid } from "@/components/analytics/EnterpriseMetricsG
 import { RealTimeDataStreaming } from "@/components/analytics/RealTimeDataStreaming";
 import { AdvancedVisualization } from "@/components/analytics/AdvancedVisualization";
 import { SystemHealthDashboard } from "@/components/analytics/SystemHealthDashboard";
+import { AdvancedRiskAssessment } from "@/components/analytics/AdvancedRiskAssessment";
+import { MacroeconomicDashboard } from "@/components/analytics/MacroeconomicDashboard";
+import { InvestmentDecisionEngine } from "@/components/analytics/InvestmentDecisionEngine";
 import { 
   BarChart3, 
   TrendingUp, 
@@ -225,11 +228,12 @@ export function AnalyticsUnified() {
       {/* Analytics Tabs */}
       <PageSection>
         <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="sectors">Sectors</TabsTrigger>
             <TabsTrigger value="countries">Countries</TabsTrigger>
             <TabsTrigger value="risk">Risk Analysis</TabsTrigger>
+            <TabsTrigger value="macro">Macro</TabsTrigger>
             <TabsTrigger value="forecasts">Forecasts</TabsTrigger>
           </TabsList>
 
@@ -458,8 +462,20 @@ export function AnalyticsUnified() {
             </div>
           </TabsContent>
 
-          <TabsContent value="forecasts" className="space-y-6">
-            <Card>
+          <TabsContent value="risk" className="space-y-6">
+          <AdvancedRiskAssessment />
+        </TabsContent>
+
+        <TabsContent value="macro" className="space-y-6">
+          <MacroeconomicDashboard />
+        </TabsContent>
+
+        <TabsContent value="forecasts" className="space-y-6">
+          <InvestmentDecisionEngine />
+        </TabsContent>
+
+        <TabsContent value="additional" className="space-y-6">
+          <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   <Brain className="h-5 w-5" />
