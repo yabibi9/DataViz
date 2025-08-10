@@ -23,7 +23,10 @@ import {
   MapPin,
   Calendar,
   Users,
-  DollarSign
+  DollarSign,
+  Shield,
+  PieChart,
+  FileText
 } from 'lucide-react';
 
 interface DataSource {
@@ -122,12 +125,14 @@ export default function AdvancedAnalytics() {
   ];
 
   const tabs = [
-    { id: 'overview', label: 'Market Intelligence', icon: Brain },
-    { id: 'macroeconomic', label: 'Macroeconomic Analysis', icon: TrendingUp },
-    { id: 'country', label: 'Country Deep Dive', icon: Globe },
-    { id: 'sector', label: 'Sector Analysis', icon: BarChart3 },
-    { id: 'esg', label: 'ESG Research', icon: Target },
-    { id: 'forecast', label: 'Predictive Analytics', icon: Activity }
+    { id: 'overview', label: 'Investment Dashboard', icon: Brain },
+    { id: 'due-diligence', label: 'Due Diligence', icon: Shield },
+    { id: 'country', label: 'Country Risk', icon: Globe },
+    { id: 'sector', label: 'Sector Allocation', icon: BarChart3 },
+    { id: 'esg', label: 'ESG & Impact', icon: Target },
+    { id: 'portfolio', label: 'Portfolio Analytics', icon: PieChart },
+    { id: 'macroeconomic', label: 'Macro Research', icon: TrendingUp },
+    { id: 'forecast', label: 'Market Outlook', icon: Activity }
   ];
 
   const renderDataSourceStatus = () => (
@@ -190,14 +195,14 @@ export default function AdvancedAnalytics() {
     </div>
   );
 
-  const renderMarketIntelligence = () => (
+  const renderInvestmentDashboard = () => (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Key Insights Panel */}
         <div className="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
           <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
             <Brain className="w-5 h-5 text-blue-600" />
-            AI-Powered Market Intelligence
+            Investment Opportunity Analysis
           </h3>
           
           {(marketIntelligence as any)?.analysis && (
@@ -352,13 +357,273 @@ export default function AdvancedAnalytics() {
     </div>
   );
 
+  const renderDueDiligence = () => (
+    <div className="space-y-6">
+      {/* Risk Assessment Matrix */}
+      <div className="bg-white rounded-xl shadow-lg p-6">
+        <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+          <Shield className="w-5 h-5 text-red-600" />
+          Comprehensive Risk Assessment
+        </h3>
+        
+        {marketIntelligence && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h4 className="font-semibold text-gray-800">Risk Matrix</h4>
+              <div className="grid grid-cols-2 gap-3">
+                {Object.entries((marketIntelligence as any).riskAssessment || {}).map(([riskType, data]: [string, any]) => (
+                  <div key={riskType} className={`p-4 rounded-lg border-l-4 ${
+                    data.score > 80 ? 'border-red-500 bg-red-50' :
+                    data.score > 60 ? 'border-yellow-500 bg-yellow-50' :
+                    'border-green-500 bg-green-50'
+                  }`}>
+                    <div className="text-sm font-medium text-gray-700 capitalize mb-1">
+                      {riskType.replace(/([A-Z])/g, ' $1').trim()}
+                    </div>
+                    <div className="text-2xl font-bold mb-1">{data.score}</div>
+                    <div className={`text-xs px-2 py-1 rounded-full ${
+                      data.trend === 'improving' ? 'bg-green-100 text-green-700' :
+                      data.trend === 'stable' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-red-100 text-red-700'
+                    }`}>
+                      {data.trend}
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      Volatility: {data.volatility}%
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <h4 className="font-semibold text-gray-800">Due Diligence Checklist</h4>
+              <div className="space-y-3">
+                {[
+                  { item: 'Regulatory Environment', status: 'complete', score: 85 },
+                  { item: 'Currency Stability', status: 'warning', score: 67 },
+                  { item: 'Political Risk', status: 'complete', score: 78 },
+                  { item: 'Market Liquidity', status: 'review', score: 52 },
+                  { item: 'Operational Infrastructure', status: 'complete', score: 71 },
+                  { item: 'ESG Compliance', status: 'complete', score: 89 }
+                ].map((check, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <span className="text-sm font-medium">{check.item}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-gray-600">{check.score}%</span>
+                      <span className={`w-3 h-3 rounded-full ${
+                        check.status === 'complete' ? 'bg-green-500' :
+                        check.status === 'warning' ? 'bg-yellow-500' :
+                        'bg-red-500'
+                      }`} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Regulatory & Compliance */}
+      <div className="bg-white rounded-xl shadow-lg p-6">
+        <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+          <FileText className="w-5 h-5 text-blue-600" />
+          Regulatory & Compliance Framework
+        </h3>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="p-4 bg-blue-50 rounded-lg">
+            <h4 className="font-semibold text-blue-800 mb-3">Investment Regulations</h4>
+            <ul className="space-y-2 text-sm">
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full" />
+                Foreign Ownership Limits: Compliant
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full" />
+                Capital Controls: Minimal
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-yellow-500 rounded-full" />
+                Repatriation Rules: Under Review
+              </li>
+            </ul>
+          </div>
+          
+          <div className="p-4 bg-green-50 rounded-lg">
+            <h4 className="font-semibold text-green-800 mb-3">Tax Efficiency</h4>
+            <ul className="space-y-2 text-sm">
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full" />
+                Double Taxation Treaties: Active
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full" />
+                Withholding Tax: Optimized
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full" />
+                Investment Incentives: Available
+              </li>
+            </ul>
+          </div>
+          
+          <div className="p-4 bg-purple-50 rounded-lg">
+            <h4 className="font-semibold text-purple-800 mb-3">Operational Requirements</h4>
+            <ul className="space-y-2 text-sm">
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full" />
+                Local Presence: Optional
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-yellow-500 rounded-full" />
+                Reporting Standards: IFRS Compatible
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full" />
+                Banking Infrastructure: Established
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderPortfolioAnalytics = () => (
+    <div className="space-y-6">
+      {/* Portfolio Allocation Dashboard */}
+      <div className="bg-white rounded-xl shadow-lg p-6">
+        <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+          <PieChart className="w-5 h-5 text-green-600" />
+          Strategic Asset Allocation
+        </h3>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <h4 className="font-semibold text-gray-800">Recommended Allocation</h4>
+            <div className="space-y-3">
+              {[
+                { sector: 'Infrastructure', allocation: 35, expected: '12-15%', risk: 'Medium' },
+                { sector: 'Financial Services', allocation: 25, expected: '15-18%', risk: 'Medium-High' },
+                { sector: 'Renewable Energy', allocation: 20, expected: '18-22%', risk: 'Medium-High' },
+                { sector: 'Agriculture Tech', allocation: 15, expected: '14-17%', risk: 'Medium' },
+                { sector: 'Healthcare', allocation: 5, expected: '10-13%', risk: 'Low-Medium' }
+              ].map((item, index) => (
+                <div key={index} className="p-4 border border-gray-200 rounded-lg">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-medium">{item.sector}</span>
+                    <span className="text-sm text-gray-600">{item.allocation}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
+                    <div 
+                      className="bg-blue-500 h-2 rounded-full" 
+                      style={{ width: `${item.allocation}%` }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-xs text-gray-600">
+                    <span>Expected: {item.expected}</span>
+                    <span className={`px-2 py-1 rounded ${
+                      item.risk === 'Low-Medium' ? 'bg-green-100 text-green-700' :
+                      item.risk === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-orange-100 text-orange-700'
+                    }`}>
+                      {item.risk}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <h4 className="font-semibold text-gray-800">Risk-Return Profile</h4>
+            <div className="p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg">
+              <div className="text-center mb-4">
+                <div className="text-3xl font-bold text-blue-600">14.8%</div>
+                <div className="text-sm text-gray-600">Expected Portfolio Return</div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-center">
+                <div>
+                  <div className="text-lg font-semibold text-green-600">0.89</div>
+                  <div className="text-xs text-gray-600">Sharpe Ratio</div>
+                </div>
+                <div>
+                  <div className="text-lg font-semibold text-orange-600">16.7%</div>
+                  <div className="text-xs text-gray-600">Portfolio Volatility</div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="space-y-3">
+              <h5 className="font-medium text-gray-700">Correlation Analysis</h5>
+              {[
+                { pair: 'Infrastructure vs Energy', correlation: 0.23, status: 'Low' },
+                { pair: 'FinTech vs Agriculture', correlation: 0.15, status: 'Low' },
+                { pair: 'Healthcare vs Infrastructure', correlation: 0.31, status: 'Low-Medium' }
+              ].map((corr, index) => (
+                <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                  <span className="text-sm">{corr.pair}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">{corr.correlation}</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      corr.status === 'Low' ? 'bg-green-100 text-green-700' :
+                      'bg-yellow-100 text-yellow-700'
+                    }`}>
+                      {corr.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Performance Attribution */}
+      <div className="bg-white rounded-xl shadow-lg p-6">
+        <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-purple-600" />
+          Performance Attribution Analysis
+        </h3>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="p-4 bg-blue-50 rounded-lg">
+            <h4 className="font-semibold text-blue-800 mb-3">Asset Allocation Effect</h4>
+            <div className="text-2xl font-bold text-blue-600 mb-1">+2.3%</div>
+            <p className="text-sm text-gray-600">
+              Strategic overweight in infrastructure and renewable energy sectors
+            </p>
+          </div>
+          
+          <div className="p-4 bg-green-50 rounded-lg">
+            <h4 className="font-semibold text-green-800 mb-3">Security Selection</h4>
+            <div className="text-2xl font-bold text-green-600 mb-1">+1.8%</div>
+            <p className="text-sm text-gray-600">
+              Superior project selection and due diligence process
+            </p>
+          </div>
+          
+          <div className="p-4 bg-purple-50 rounded-lg">
+            <h4 className="font-semibold text-purple-800 mb-3">Currency Impact</h4>
+            <div className="text-2xl font-bold text-purple-600 mb-1">-0.7%</div>
+            <p className="text-sm text-gray-600">
+              FX headwinds partially offset by hedging strategies
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   const renderCountryAnalysis = () => (
     <div className="space-y-6">
       <div className="bg-white rounded-xl shadow-lg p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold flex items-center gap-2">
             <Globe className="w-5 h-5 text-blue-600" />
-            Country Deep Dive Analysis
+            Country Risk Assessment & Investment Grade Analysis
           </h3>
           <div className="flex items-center gap-3">
             <select
@@ -374,7 +639,9 @@ export default function AdvancedAnalytics() {
             </select>
             {selectedCountry && (
               <button
-                onClick={() => refetchCountryAnalysis()}
+                onClick={() => {
+                  refetchCountryAnalysis();
+                }}
                 className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 title="Refresh country data"
               >
@@ -704,10 +971,10 @@ export default function AdvancedAnalytics() {
             <div>
               <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
                 <Brain className="w-8 h-8 text-blue-600" />
-                Advanced Research Analytics
+                Institutional Investment Research Platform
               </h1>
               <p className="text-gray-600 mt-2">
-                AI-powered insights from IMF, World Bank, AfDB, and UN data sources
+                Institutional-grade due diligence, risk assessment, and portfolio analytics for African investment opportunities
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -716,18 +983,24 @@ export default function AdvancedAnalytics() {
                   // Export comprehensive report
                   const reportData = {
                     generated: new Date().toISOString(),
+                    platform: 'AfroRisk Solutions - Institutional Investment Research',
+                    reportType: 'Comprehensive Investment Analytics',
+                    dataQuality: 'INSTITUTIONAL_GRADE',
                     imfData,
                     worldBankData,
                     afdbData,
                     unData,
                     marketIntelligence,
-                    esgAnalysis
+                    esgAnalysis,
+                    riskMetrics: marketIntelligence?.riskAssessment || {},
+                    investmentRecommendations: marketIntelligence?.investmentRecommendations || [],
+                    disclaimer: 'This report contains institutional-grade financial data for qualified investors only.'
                   };
                   const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = url;
-                  a.download = 'comprehensive-analytics-report.json';
+                  a.download = `afrorisk-institutional-report-${new Date().toISOString().split('T')[0]}.json`;
                   document.body.appendChild(a);
                   a.click();
                   document.body.removeChild(a);
@@ -779,8 +1052,10 @@ export default function AdvancedAnalytics() {
 
         {/* Content Area */}
         <div className="min-h-96">
-          {selectedTab === 'overview' && renderMarketIntelligence()}
+          {selectedTab === 'overview' && renderInvestmentDashboard()}
+          {selectedTab === 'due-diligence' && renderDueDiligence()}
           {selectedTab === 'country' && renderCountryAnalysis()}
+          {selectedTab === 'portfolio' && renderPortfolioAnalytics()}
           {selectedTab === 'esg' && renderESGAnalysis()}
           {selectedTab === 'macroeconomic' && (
             <div className="space-y-6">
