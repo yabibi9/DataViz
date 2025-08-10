@@ -1,86 +1,126 @@
 """
 Rating repository for database operations
 """
-from typing import Optional, List
-from datetime import datetime
-from sqlalchemy import select, and_, desc
+from typing import List, Optional, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from sqlalchemy import select, desc
+from decimal import Decimal
 
 from app.models.rating import Rating
-from app.schemas.rating import RatingCreate
+from app.models.project import Project
 
 
 class RatingRepository:
     """Repository for rating database operations"""
     
-    def __init__(self, db: AsyncSession):
-        self.db = db
+    def __init__(self, db_session: AsyncSession):
+        self.db = db_session
     
-    async def get_latest_by_project(self, project_id: int) -> Optional[Rating]:
-        """Get latest rating for a project"""
-        result = await self.db.execute(
+    async def create_rating(
+        self,
+        project_id: int,
+        afr_score: Decimal,
+        confidence_pct: int,
+        pillars: Dict[str, float],
+        inputs: Dict[str, Any],
+        methodology_version: str = "1.0.0",
+        verifier_id: Optional[int] = None
+    ) -> Rating:
+        """Create a new rating record"""
+        
+        rating = Rating(
+            project_id=project_id,
+            afr_score=afr_score,
+            confidence_pct=confidence_pct,
+            pillar_jsonb=pillars,
+            inputs_jsonb=inputs,
+            methodology_version=methodology_version,
+            verifier_id=verifier_id
+        )
+        
+        self.db.add(rating)
+        await self.db.commit()
+        await self.db.refresh(rating)
+        
+        return rating
+    
+    async def get_latest_rating(self, project_id: int) -> Optional[Rating]:
+        """Get the most recent rating for a project"""
+        
+        query = (
             select(Rating)
             .where(Rating.project_id == project_id)
             .order_by(desc(Rating.created_at))
             .limit(1)
         )
+        
+        result = await self.db.execute(query)
         return result.scalar_one_or_none()
     
-    async def get_by_id(self, rating_id: int) -> Optional[Rating]:
-        """Get rating by ID"""
-        result = await self.db.execute(
-            select(Rating).where(Rating.id == rating_id)
-        )
-        return result.scalar_one_or_none()
-    
-    async def create(self, rating_create: RatingCreate, verifier_id: int = None) -> Rating:
-        """Create new rating"""
-        db_rating = Rating(
-            project_id=rating_create.project_id,
-            afr_score=rating_create.afr_score,
-            confidence_pct=rating_create.confidence_pct,
-            methodology_version=rating_create.methodology_version,
-            pillar_jsonb=rating_create.pillar_jsonb,
-            data_sources=rating_create.data_sources,
-            calculation_notes=rating_create.calculation_notes,
-            verifier_id=verifier_id,
-            last_verified_at=datetime.utcnow() if verifier_id else None,
+    async def get_rating_by_id(self, rating_id: int) -> Optional[Rating]:
+        """Get a specific rating by ID"""
+        
+        query = (
+            select(Rating)
+            .options(selectinload(Rating.project))
+            .where(Rating.id == rating_id)
         )
         
-        self.db.add(db_rating)
-        await self.db.commit()
-        await self.db.refresh(db_rating)
-        return db_rating
+        result = await self.db.execute(query)
+        return result.scalar_one_or_none()
     
-    async def get_history_by_project(self, project_id: int, limit: int = 10) -> List[Rating]:
+    async def get_ratings_for_project(
+        self, 
+        project_id: int, 
+        limit: int = 10
+    ) -> List[Rating]:
         """Get rating history for a project"""
-        result = await self.db.execute(
+        
+        query = (
             select(Rating)
             .where(Rating.project_id == project_id)
             .order_by(desc(Rating.created_at))
             .limit(limit)
         )
+        
+        result = await self.db.execute(query)
         return list(result.scalars().all())
     
-    async def verify_rating(self, rating_id: int, verifier_id: int) -> Optional[Rating]:
-        """Mark rating as verified"""
-        result = await self.db.execute(
-            select(Rating).where(Rating.id == rating_id)
-        )
-        db_rating = result.scalar_one_or_none()
+    async def get_ratings_by_methodology(
+        self, 
+        methodology_version: str,
+        limit: int = 100
+    ) -> List[Rating]:
+        """Get ratings by methodology version"""
         
-        if not db_rating:
+        query = (
+            select(Rating)
+            .where(Rating.methodology_version == methodology_version)
+            .order_by(desc(Rating.created_at))
+            .limit(limit)
+        )
+        
+        result = await self.db.execute(query)
+        return list(result.scalars().all())
+    
+    async def update_rating_verification(
+        self,
+        rating_id: int,
+        verifier_id: int,
+        notes: Optional[str] = None
+    ) -> Optional[Rating]:
+        """Update rating verification status"""
+        
+        rating = await self.get_rating_by_id(rating_id)
+        if not rating:
             return None
         
-        db_rating.verifier_id = verifier_id
-        db_rating.last_verified_at = datetime.utcnow()
-        
+        rating.verifier_id = verifier_id
+        if notes:
+            rating.calculation_notes = notes
+            
         await self.db.commit()
-        await self.db.refresh(db_rating)
-        return db_rating
-    
-    async def get_project_ratings_summary(self) -> dict:
-        """Get summary statistics of project ratings"""
-        # This would include aggregate queries for dashboard statistics
-        # Implementation depends on specific requirements
-        pass
+        await self.db.refresh(rating)
+        
+        return rating

@@ -1,0 +1,83 @@
+PILLAR_WEIGHTS_GLOBAL = {
+    "country":0.20, "policy":0.15, "market":0.10, "technical":0.15,
+    "counterparty":0.15, "financial":0.10, "fx":0.10, "esg":0.05
+}
+
+def pillar_country(d):   # inputs: sovereign_spread_bps, inflation_yoy, political_stability_idx, rule_of_law_idx
+    a = 0.35*score_spread(d["sovereign_spread_bps"])
+    b = 0.25*score_inflation(d["inflation_yoy"])
+    c = 0.20*s_linear(d["political_stability_idx"], -2.5, 2.5)
+    e = 0.20*score_rule_of_law(d["rule_of_law_idx"])
+    return a+b+c+e
+
+def pillar_policy(d):    # policy_changes_3y, permit_days, ppa_enforceability_0_10, independent_regulator_bool
+    return (
+        0.25*score_policy_changes(d["policy_changes_3y"]) +
+        0.35*score_permit_days(d["permit_days"]) +
+        0.25*score_offtaker_credit(d["ppa_enforceability_0_10"]) +
+        0.15*(10 if d["independent_regulator_bool"] else 5)
+    )
+
+def pillar_market(d):    # demand_cagr, buyer_concentration_herfindahl_0_1, import_gap_index_0_1
+    return (
+        0.45*s_linear(d["demand_cagr"], 0, 15) +
+        0.30*s_linear(d["buyer_concentration_herf"], 0.05, 0.35, invert=True) +
+        0.25*max(0, min(10, d["import_gap_index_0_1"]*10))
+    )
+
+def pillar_technical(d): # tech_maturity_tier, local_epc_availability_0_1, capex_benchmark_gap_pct, o_and_m_complexity_0_10
+    return (
+        0.35*score_tech_maturity(d["tech_maturity_tier"]) +
+        0.25*score_local_epc_availability(d["local_epc_availability_0_1"]) +
+        0.20*s_linear(abs(d["capex_benchmark_gap_pct"]), 0, 30, invert=True) +
+        0.20*s_linear(d["o_and_m_complexity_0_10"], 0, 10, invert=True)
+    )
+
+def pillar_counterparty(d): # offtaker_credit_0_10, payment_delay_days, sponsor_track_0_10, epc_track_0_10
+    return (
+        0.40*score_offtaker_credit(d["offtaker_credit_0_10"]) +
+        0.25*score_payment_delays(d["payment_delay_days"]) +
+        0.20*score_offtaker_credit(d["sponsor_track_0_10"]) +
+        0.15*score_offtaker_credit(d["epc_track_0_10"])
+    )
+
+def pillar_financial(d): # dscr_base, dscr_hedged, irr_net_pct, contingency_pct, leverage_ratio
+    lev_pen = s_linear(d["leverage_ratio"], 1.0, 3.0, invert=True)
+    return (
+        0.30*score_dscr(d["dscr_base"]) +
+        0.20*score_dscr(d["dscr_hedged"]) +
+        0.30*score_irr(d["irr_net_pct"]) +
+        0.10*score_contingency(d["contingency_pct"]) +
+        0.10*lev_pen
+    )
+
+def pillar_fx(d):       # fx_vol_1y_pct, hedge_cost_pct, convertibility_bool, onshore_liquidity_0_10
+    return (
+        0.40*score_fx_vol(d["fx_vol_1y_pct"]) +
+        0.30*score_hedge_cost(d["hedge_cost_pct"]) +
+        0.15*(10 if d["convertibility_bool"] else 4) +
+        0.15*score_offtaker_credit(d["onshore_liquidity_0_10"])
+    )
+
+def pillar_esg(d):      # ifc_ps_level_0_3, esia_status_level_0_3, community_support_0_10, biodiversity_sensitivity_0_10
+    return (
+        0.35*score_ifc_ps(d["ifc_ps_level_0_3"]) +
+        0.25*score_ifc_ps(d["esia_status_level_0_3"]) +
+        0.25*score_offtaker_credit(d["community_support_0_10"]) +
+        0.15*s_linear(d["biodiversity_sensitivity_0_10"], 0, 10, invert=True)
+    )
+
+def compute_pillars(d):
+    return {
+        "country": pillar_country(d),
+        "policy": pillar_policy(d),
+        "market": pillar_market(d),
+        "technical": pillar_technical(d),
+        "counterparty": pillar_counterparty(d),
+        "financial": pillar_financial(d),
+        "fx": pillar_fx(d),
+        "esg": pillar_esg(d),
+    }
+
+def composite(pillars):
+    return round(sum(pillars[k]*PILLAR_WEIGHTS_GLOBAL[k] for k in PILLAR_WEIGHTS_GLOBAL), 2)

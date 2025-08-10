@@ -18,6 +18,7 @@ class Rating(Base):
     confidence_pct = Column(Numeric(5, 2), nullable=False)  # Confidence percentage
     methodology_version = Column(String(20), nullable=False, default="1.0.0")
     pillar_jsonb = Column(JSON, nullable=False)  # Individual pillar scores
+    inputs_jsonb = Column(JSON, nullable=True)  # Raw inputs + quality metrics
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     
     # Data provenance and verification
