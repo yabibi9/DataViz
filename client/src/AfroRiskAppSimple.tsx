@@ -10,6 +10,7 @@ import {
   Globe,
   BarChart3,
   Target,
+  Building,
   PieChart,
   Database,
   DollarSign,
@@ -102,6 +103,7 @@ const AfroRiskApp = () => {
   const views = [
     { id: 'dashboard', name: 'Dashboard', icon: BarChart3 },
     { id: 'projects', name: 'Project Marketplace', icon: Target },
+    { id: 'marketplace', name: 'Enhanced Marketplace', icon: Building },
     { id: 'portfolio', name: 'Portfolio', icon: PieChart },
     { id: 'analytics', name: 'Data & Analytics', icon: Database },
     { id: 'blended', name: 'Blended Finance', icon: DollarSign },
@@ -154,6 +156,8 @@ const AfroRiskApp = () => {
                       navigate('/analytics');
                     } else if (view.id === 'projects') {
                       navigate('/projects');
+                    } else if (view.id === 'marketplace') {
+                      navigate('/marketplace');
                     } else {
                       navigate('/dashboard');
                     }
@@ -205,6 +209,8 @@ const AfroRiskApp = () => {
                   onClick={() => {
                     if (view.id === 'projects') {
                       navigate('/projects');
+                    } else if (view.id === 'marketplace') {
+                      navigate('/marketplace');
                     } else if (view.id === 'analytics') {
                       navigate('/analytics');
                       setActiveView('analytics');
