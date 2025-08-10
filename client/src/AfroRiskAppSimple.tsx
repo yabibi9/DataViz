@@ -110,9 +110,9 @@ const AfroRiskApp = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      {/* Premium Header */}
-      <div className="relative bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-2xl">
+    <div className="app-layout bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      {/* Header */}
+      <header className="app-header relative bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-2xl">
         <div className="absolute inset-0 bg-black/20"></div>
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10"></div>
         
@@ -120,137 +120,122 @@ const AfroRiskApp = () => {
         <div className="absolute top-0 right-1/4 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl animate-float"></div>
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-purple-500/5 rounded-full blur-3xl animate-float" style={{animationDelay: '2s'}}></div>
         
-        <div className="relative z-10 px-8 py-6">
-          {/* Top Row: Logo and Status */}
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-6">
-              <div className="flex items-center space-x-3">
-                <Shield className="h-8 w-8 text-blue-400" />
-                <div>
-                  <h1 className="text-2xl font-bold tracking-tight">AfroRisk Solutions</h1>
-                  <p className="text-sm text-blue-200 opacity-90">African Investment Intelligence Platform</p>
-                </div>
-              </div>
-            </div>
+        <div className="relative z-10 h-full flex items-center justify-between px-8">
+          {/* Left: Logo and Mobile Menu */}
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="md:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+            >
+              <Menu size={20} />
+            </button>
             
-            {/* Connection Status */}
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2 bg-black/20 rounded-full px-3 py-1">
-                <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}></div>
-                <span className="text-xs text-white/80">
-                  {isConnected ? 'LIVE DATA' : 'DISCONNECTED'}
-                </span>
+            <div className="flex items-center space-x-3">
+              <Shield className="h-6 w-6 text-blue-400" />
+              <div>
+                <h1 className="text-lg font-bold tracking-tight">AfroRisk Solutions</h1>
+                <p className="text-xs text-blue-200 opacity-90">Investment Intelligence</p>
               </div>
-              {lastUpdated && (
-                <div className="text-xs text-blue-200">
-                  Updated: {lastUpdated}
-                </div>
-              )}
             </div>
           </div>
           
-          {/* Bottom Row: Navigation */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
-              >
-                <Menu size={24} />
-              </button>
+          {/* Center: Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-1">
+            {views.map((view) => {
+              const Icon = view.icon;
+              const isActive = activeView === view.id;
               
-              {/* Desktop Navigation */}
-              <nav className="hidden lg:flex items-center space-x-1">
-                {views.map((view) => {
-                  const Icon = view.icon;
-                  const isActive = activeView === view.id;
-                  
-                  return (
-                    <button
-                      key={view.id}
-                      onClick={() => {
-                        setActiveView(view.id);
-                        if (view.id === 'analytics') {
-                          navigate('/analytics');
-                        } else if (view.id === 'projects') {
-                          navigate('/projects');
-                        } else {
-                          navigate('/dashboard');
-                        }
-                      }}
-                      className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                        isActive
-                          ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm'
-                          : 'text-blue-100 hover:bg-white/10 hover:text-white'
-                      }`}
-                    >
-                      <Icon size={18} />
-                      <span>{view.name}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+              return (
+                <button
+                  key={view.id}
+                  onClick={() => {
+                    setActiveView(view.id);
+                    if (view.id === 'analytics') {
+                      navigate('/analytics');
+                    } else if (view.id === 'projects') {
+                      navigate('/projects');
+                    } else {
+                      navigate('/dashboard');
+                    }
+                  }}
+                  className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm'
+                      : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon size={16} />
+                  <span>{view.name}</span>
+                </button>
+              );
+            })}
+          </nav>
+          
+          {/* Right: Status and Actions */}
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 bg-black/20 rounded-full px-3 py-1">
+              <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}></div>
+              <span className="text-xs text-white/80">
+                {isConnected ? 'LIVE' : 'OFFLINE'}
+              </span>
             </div>
-            
-            {/* Action Buttons */}
-            <div className="flex items-center space-x-3">
-              <button className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
-                <Download size={20} />
-              </button>
-              <button className="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-                Export Data
-              </button>
-            </div>
+            <button className="hidden sm:block p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
+              <Download size={16} />
+            </button>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Sidebar */}
-      <div className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="h-full card-premium">
-          <div className="p-6">
-            <button
-              onClick={() => setSidebarOpen(false)}
-              className="md:hidden absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-100"
-            >
-              <X size={20} />
-            </button>
-            
-            <nav className="space-y-2 mt-8 md:mt-0">
-              {views.map((view) => {
-                const Icon = view.icon;
-                return (
-                  <button
-                    key={view.id}
-                    onClick={() => {
-                      if (view.id === 'projects') {
-                        navigate('/projects');
-                      } else if (view.id === 'analytics') {
-                        navigate('/analytics');
-                        setActiveView('analytics');
-                      } else {
-                        setActiveView(view.id);
-                      }
-                      setSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-left transition-all duration-300 ${
-                      activeView === view.id
-                        ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg'
-                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                    }`}
-                  >
-                    <Icon size={20} />
-                    <span className="font-medium">{view.name}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
+      <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''} card-premium`}>
+        <div className="p-6">
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="md:hidden absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-100"
+          >
+            <X size={20} />
+          </button>
+          
+          <nav className="space-y-2 mt-8 md:mt-0">
+            {views.map((view) => {
+              const Icon = view.icon;
+              return (
+                <button
+                  key={view.id}
+                  onClick={() => {
+                    if (view.id === 'projects') {
+                      navigate('/projects');
+                    } else if (view.id === 'analytics') {
+                      navigate('/analytics');
+                      setActiveView('analytics');
+                    } else {
+                      setActiveView(view.id);
+                    }
+                    setSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-left transition-all duration-300 ${
+                    activeView === view.id
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg'
+                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                  }`}
+                >
+                  <Icon size={20} />
+                  <span className="font-medium">{view.name}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
-      </div>
+      </aside>
+
+      {/* Mobile Overlay */}
+      <div 
+        className={`sidebar-overlay ${sidebarOpen ? 'show' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      ></div>
 
       {/* Main Content */}
-      <div className={`transition-all duration-300 ${sidebarOpen ? 'md:ml-64' : 'md:ml-64'}`}>
+      <main className="app-main">
         <div className="p-8">
           {activeView === 'dashboard' && (
             <div className="space-y-8">
@@ -480,7 +465,7 @@ const AfroRiskApp = () => {
             </div>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 };
