@@ -119,35 +119,87 @@ const AfroRiskApp = () => {
         <div className="absolute top-0 right-1/4 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl animate-float"></div>
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-purple-500/5 rounded-full blur-3xl animate-float" style={{animationDelay: '2s'}}></div>
         
-        <div className="relative z-10 flex items-center justify-between px-8 py-6">
-          <div className="flex items-center space-x-4">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="md:hidden p-3 glass-effect rounded-xl hover:bg-white/20 transition-all duration-300"
-            >
-              <Menu size={20} />
-            </button>
+        <div className="relative z-10 px-8 py-6">
+          {/* Top Row: Logo and Status */}
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-6">
+              <div className="flex items-center space-x-3">
+                <Shield className="h-8 w-8 text-blue-400" />
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight">AfroRisk Solutions</h1>
+                  <p className="text-sm text-blue-200 opacity-90">African Investment Intelligence Platform</p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Connection Status */}
             <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center shadow-xl animate-pulse-glow">
-                <Shield className="text-white" size={24} />
+              <div className="flex items-center space-x-2 bg-black/20 rounded-full px-3 py-1">
+                <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}></div>
+                <span className="text-xs text-white/80">
+                  {isConnected ? 'LIVE DATA' : 'DISCONNECTED'}
+                </span>
               </div>
-              <div>
-                <h1 className="text-2xl font-black gradient-text bg-gradient-to-r from-white to-blue-200">AfroRisk Solutions</h1>
-                <p className="text-sm text-blue-200 font-medium">Premium African Investment Intelligence</p>
-              </div>
+              {lastUpdated && (
+                <div className="text-xs text-blue-200">
+                  Updated: {lastUpdated}
+                </div>
+              )}
             </div>
           </div>
-
-          <div className="flex items-center space-x-6">
-            <div className={`flex items-center space-x-2 px-4 py-2 glass-effect rounded-full ${isConnected ? 'text-green-300' : 'text-red-300'}`}>
-              <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}></div>
-              <span className="text-sm font-medium">
-                {isConnected ? 'LIVE DATA' : 'OFFLINE'}
-              </span>
+          
+          {/* Bottom Row: Navigation */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+              >
+                <Menu size={24} />
+              </button>
+              
+              {/* Desktop Navigation */}
+              <nav className="hidden lg:flex items-center space-x-1">
+                {views.map((view) => {
+                  const Icon = view.icon;
+                  const isActive = activeView === view.id;
+                  
+                  return (
+                    <button
+                      key={view.id}
+                      onClick={() => {
+                        setActiveView(view.id);
+                        if (view.id === 'analytics') {
+                          navigate('/analytics');
+                        } else if (view.id === 'projects') {
+                          navigate('/projects');
+                        } else {
+                          navigate('/dashboard');
+                        }
+                      }}
+                      className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                        isActive
+                          ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm'
+                          : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <Icon size={18} />
+                      <span>{view.name}</span>
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
-            <button className="p-3 glass-effect rounded-xl hover:bg-white/20 transition-all duration-300">
-              <Download size={18} />
-            </button>
+            
+            {/* Action Buttons */}
+            <div className="flex items-center space-x-3">
+              <button className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
+                <Download size={20} />
+              </button>
+              <button className="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                Export Data
+              </button>
+            </div>
           </div>
         </div>
       </div>
