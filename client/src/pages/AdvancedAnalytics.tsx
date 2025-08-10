@@ -29,6 +29,8 @@ import {
   FileText
 } from 'lucide-react';
 
+import AfroRiskRating from './AfroRiskRating';
+
 interface DataSource {
   name: string;
   status: 'LIVE' | 'SIMULATED' | 'ERROR';
@@ -94,6 +96,13 @@ export default function AdvancedAnalytics() {
     refetchInterval: autoRefresh ? refreshInterval : false,
   });
 
+  // AfroRisk Rating query
+  const { data: afroRiskRating, isLoading: isLoadingRating, refetch: refetchRating } = useQuery({
+    queryKey: ["/api/research/afrorisk-rating", selectedCountry || 'nigeria', selectedSector || 'energy'],
+    enabled: !!(selectedCountry && selectedSector),
+    refetchInterval: autoRefresh ? refreshInterval * 2 : false, // Less frequent updates for ratings
+  });
+
   const isLoading = isLoadingIMF || isLoadingWB || isLoadingAfDB || isLoadingUN || isLoadingIntelligence || isLoadingESG;
 
   const refreshAllData = async () => {
@@ -136,6 +145,7 @@ export default function AdvancedAnalytics() {
 
   const tabs = [
     { id: 'overview', label: 'Country/Sector Snapshot', icon: Globe },
+    { id: 'afrorisk-rating', label: 'AfroRisk Rating', icon: Shield },
     { id: 'screener', label: 'Project Screener', icon: Search },
     { id: 'risk-readiness', label: 'Risk & Readiness', icon: Shield },
     { id: 'policy-tracker', label: 'Policy Tracker', icon: AlertTriangle },
@@ -1886,6 +1896,7 @@ export default function AdvancedAnalytics() {
         {/* Content Area */}
         <div className="min-h-96">
           {selectedTab === 'overview' && renderCountrySectorSnapshot()}
+        {selectedTab === 'afrorisk-rating' && <AfroRiskRating selectedCountry={selectedCountry} selectedSector={selectedSector} />}
           {selectedTab === 'screener' && renderProjectScreener()}
           {selectedTab === 'risk-readiness' && renderRiskReadinessDashboard()}
           {selectedTab === 'policy-tracker' && renderPolicyTracker()}

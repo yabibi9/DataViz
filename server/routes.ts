@@ -796,5 +796,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   }, 30000);
 
+  // AfroRisk Proprietary Rating System
+  app.get("/api/research/afrorisk-rating/:country/:sector", async (req, res) => {
+    try {
+      const { country, sector } = req.params;
+      const projectData = {
+        expectedIRR: 15.2,
+        dscr: 1.35,
+        debtEquityRatio: 0.65,
+        contractYears: 15,
+        offtakerRating: 75,
+        paymentScore: 82,
+        technologyMaturity: 0.85,
+        marketSize: 250,
+        demandGrowth: 8.5,
+        competitors: 4,
+        environmentalScore: 85,
+        socialScore: 78,
+        governanceScore: 73
+      };
+
+      const { AfroRiskRatingEngine } = await import('./services/afroRiskRating');
+      const rating = AfroRiskRatingEngine.calculateCompositeRating(country, sector, projectData);
+      
+      res.json({
+        success: true,
+        timestamp: new Date().toISOString(),
+        rating,
+        disclaimer: 'AfroRisk Rating is proprietary to AfroRisk Solutions. Methodology available to institutional clients.'
+      });
+    } catch (error) {
+      res.status(500).json({ error: 'Rating calculation failed', details: error.message });
+    }
+  });
+
   return httpServer;
 }

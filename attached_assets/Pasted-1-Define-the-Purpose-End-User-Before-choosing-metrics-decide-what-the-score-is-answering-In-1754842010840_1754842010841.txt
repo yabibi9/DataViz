@@ -1,0 +1,55 @@
+1. Define the Purpose & End-User
+
+Before choosing metrics, decide what the score is answering:
+	•	Investor question: “If I put money into this project, what’s the likelihood I’ll get my returns on time and in full?”
+	•	Developer question: “How ready am I to attract capital from serious investors?”
+
+📌 Output: One composite score (0–100 or AAA–CCC) + sub-scores for different risk dimensions.
+
+⸻
+
+2. Decide on the Risk & Readiness Dimensions
+
+You’ll want core pillars that matter to African investment risk and can be consistently measured across countries/sectors.
+
+Example 8-Pillar Structure:
+	1.	Country Risk – political stability, macroeconomic health, sovereign credit rating.
+	2.	Policy & Regulatory Risk – sector regulation clarity, recent changes, enforcement reliability.
+	3.	Market & Demand Risk – demand forecasts, market size, buyer concentration.
+	4.	Technical & Sector Risk – technology maturity, supply chain reliability, O&M complexity.
+	5.	Counterparty Risk – offtaker creditworthiness, EPC contractor track record.
+	6.	Financial Strength – project IRR, DSCR, leverage ratio, cost overrun buffer.
+	7.	FX & Liquidity Risk – currency volatility, hedge availability, repatriation ease.
+	8.	ESG & Social License – environmental compliance, community relations, safeguards.
+
+📌 Weighting: Not all pillars are equal — for infrastructure, country and counterparty might weigh heavier; for agritech, market/demand and FX might be critical.
+
+⸻
+
+3. Define Measurable Indicators for Each Pillar
+
+Each pillar needs clear, data-backed metrics so scoring is consistent.
+
+Example for Policy & Regulatory Risk:
+	•	Number of policy changes in last 3 years (score inversely).
+	•	Ease of obtaining permits (days; based on local expert survey).
+	•	Contract enforcement score (from World Bank Doing Business + local lawyer input).
+
+Example for Counterparty Risk:
+	•	Credit rating or internal financial health score.
+	•	Payment delay history (verified via utility/offtaker data).
+	•	Contract tenor vs. sector average.
+
+📌 Data Sources:
+	•	Public datasets: IMF, World Bank, AfDB, UN Comtrade.
+	•	Private data: local consultants, industry reports, proprietary surveys.
+	•	On-the-ground verification: your local partner network.
+
+⸻
+
+4. Create a Scoring Formula
+	•	Normalize all metrics to a 0–10 scale (so GDP growth % and FX volatility are comparable).
+	•	Weight each metric based on expert input + statistical testing (historical deal data if available).
+	•	Aggregate into pillar scores → then into a composite score.
+
+Example formula:
