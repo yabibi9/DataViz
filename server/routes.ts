@@ -1329,6 +1329,201 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(recommendations);
   });
 
+  // Advanced Drill-Down Analytics Structure
+  app.get("/api/analytics/drill-down-structure", async (req, res) => {
+    const drillDownStructure = {
+      hierarchy: [
+        {
+          id: "africa-overview",
+          title: "Africa Investment Overview",
+          level: 1,
+          metrics: { 
+            primary: 2847.3, 
+            secondary: "B USD Total Market Cap",
+            growth: "+12.4%",
+            projects: 1247
+          },
+          visualizationType: 'bar',
+          timeGranularity: 'quarterly',
+          children: [
+            {
+              id: "sectors",
+              title: "Sector Analysis",
+              level: 2,
+              parentId: "africa-overview",
+              metrics: { 
+                primary: 8, 
+                secondary: "Active Sectors",
+                topSector: "Renewable Energy",
+                allocation: "32%"
+              },
+              visualizationType: 'pie',
+              timeGranularity: 'monthly'
+            },
+            {
+              id: "countries",
+              title: "Country Performance",
+              level: 2,
+              parentId: "africa-overview",
+              metrics: { 
+                primary: 54, 
+                secondary: "Countries",
+                topCountry: "Nigeria",
+                allocation: "28%"
+              },
+              visualizationType: 'heatmap',
+              timeGranularity: 'quarterly'
+            }
+          ]
+        }
+      ],
+      metadata: {
+        totalLevels: 3,
+        lastUpdated: new Date().toISOString(),
+        dataPoints: 45200000,
+        activeSources: 12
+      }
+    };
+    
+    res.json(drillDownStructure);
+  });
+
+  // Market Data Platform Comprehensive
+  app.get("/api/market-data/comprehensive", async (req, res) => {
+    const marketDataComprehensive = {
+      securities: [
+        {
+          symbol: "NGAS",
+          name: "Nigerian Gas Company",
+          sector: "Energy",
+          country: "Nigeria",
+          price: 245.67,
+          change: 12.34,
+          changePercent: 5.3,
+          volume: 2840000,
+          marketCap: 24500000000,
+          lastUpdate: new Date().toISOString(),
+          status: 'active'
+        },
+        {
+          symbol: "KREN",
+          name: "Kenya Renewable Energy",
+          sector: "Renewable Energy",
+          country: "Kenya",
+          price: 89.45,
+          change: -2.15,
+          changePercent: -2.3,
+          volume: 1560000,
+          marketCap: 8900000000,
+          lastUpdate: new Date().toISOString(),
+          status: 'active'
+        }
+      ],
+      indices: [
+        {
+          name: "Africa Composite Index",
+          code: "ACI",
+          value: 2847.36,
+          change: 34.52,
+          changePercent: 1.23,
+          components: 150,
+          lastUpdate: new Date().toISOString(),
+          ytdPerformance: 18.7
+        }
+      ],
+      alerts: [
+        {
+          id: "alert-1",
+          type: 'price',
+          severity: 'high',
+          title: "Price Spike Alert",
+          message: "NGAS up 5.3% in last 10 minutes, volume surge detected",
+          timestamp: new Date().toISOString(),
+          symbol: "NGAS",
+          acknowledged: false
+        }
+      ],
+      orderBooks: {
+        "NGAS": {
+          symbol: "NGAS",
+          bids: [
+            { price: 245.65, quantity: 1500 },
+            { price: 245.60, quantity: 2200 }
+          ],
+          asks: [
+            { price: 245.70, quantity: 1200 },
+            { price: 245.75, quantity: 1900 }
+          ],
+          lastTrade: { price: 245.67, quantity: 500, timestamp: new Date().toISOString() },
+          spread: 0.05,
+          depth: 5
+        }
+      },
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(marketDataComprehensive);
+  });
+
+  // Data Intelligence Comprehensive
+  app.get("/api/data-intelligence/comprehensive", async (req, res) => {
+    const dataIntelligence = {
+      qualityMetrics: {
+        overall: 92,
+        completeness: 98,
+        accuracy: 95,
+        timeliness: 89,
+        consistency: 94,
+        validity: 91,
+        uniqueness: 96,
+        integrity: 88
+      },
+      dataSources: [
+        {
+          source: "IMF Economic Database",
+          status: 'healthy',
+          lastUpdate: new Date().toISOString(),
+          recordCount: 45678,
+          qualityScore: 96,
+          issues: [],
+          uptime: 99.8
+        },
+        {
+          source: "World Bank Open Data",
+          status: 'healthy',
+          lastUpdate: new Date().toISOString(),
+          recordCount: 123456,
+          qualityScore: 94,
+          issues: [],
+          uptime: 98.5
+        }
+      ],
+      insights: [
+        {
+          id: "insight-1",
+          title: "Renewable Energy Investment Surge",
+          description: "40% increase in renewable energy investments detected across East Africa in Q1 2025",
+          impact: 'high',
+          confidence: 94,
+          category: 'trend',
+          recommendations: [
+            "Increase allocation to renewable energy sector",
+            "Consider geographical diversification within East Africa"
+          ]
+        }
+      ],
+      systemMetrics: {
+        uptime: 98.2,
+        responseTime: 45,
+        throughput: 12.5,
+        errorRate: 0.2
+      },
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(dataIntelligence);
+  });
+
   // Enhanced Portfolio Management Routes
   app.patch("/api/portfolio/:id", async (req, res) => {
     try {

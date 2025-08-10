@@ -18,6 +18,9 @@ import { MacroeconomicDashboard } from "@/components/analytics/MacroeconomicDash
 import { InvestmentDecisionEngine } from "@/components/analytics/InvestmentDecisionEngine";
 import { PortfolioOptimization } from "@/components/analytics/PortfolioOptimization";
 import { ESGAnalytics } from "@/components/analytics/ESGAnalytics";
+import { AdvancedDrillDown } from "@/components/analytics/AdvancedDrillDown";
+import { MarketDataPlatform } from "@/components/analytics/MarketDataPlatform";
+import { DataIntelligence } from "@/components/analytics/DataIntelligence";
 import { 
   BarChart3, 
   TrendingUp, 
@@ -230,22 +233,18 @@ export function AnalyticsUnified() {
       {/* Analytics Tabs */}
       <PageSection>
         <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="grid w-full grid-cols-8">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="sectors">Sectors</TabsTrigger>
-            <TabsTrigger value="countries">Countries</TabsTrigger>
-            <TabsTrigger value="risk">Risk Analysis</TabsTrigger>
-            <TabsTrigger value="macro">Macro</TabsTrigger>
-            <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
-            <TabsTrigger value="esg">ESG</TabsTrigger>
-            <TabsTrigger value="forecasts">Forecasts</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="overview">Analytics Overview</TabsTrigger>
+            <TabsTrigger value="drilldown">Advanced Drill-Down</TabsTrigger>
+            <TabsTrigger value="market">Market Data Platform</TabsTrigger>
+            <TabsTrigger value="intelligence">Data Intelligence</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
             {/* Enterprise Metrics Grid */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Enterprise Analytics</h3>
-              <EnterpriseMetricsGrid data={marketIndicators} />
+              <EnterpriseMetricsGrid data={marketIndicators as any} />
             </div>
 
             {/* Real-time Data Streaming */}
@@ -482,8 +481,16 @@ export function AnalyticsUnified() {
           <ESGAnalytics />
         </TabsContent>
 
-        <TabsContent value="forecasts" className="space-y-6">
-          <InvestmentDecisionEngine />
+        <TabsContent value="drilldown" className="space-y-6">
+          <AdvancedDrillDown />
+        </TabsContent>
+
+        <TabsContent value="market" className="space-y-6">
+          <MarketDataPlatform />
+        </TabsContent>
+
+        <TabsContent value="intelligence" className="space-y-6">
+          <DataIntelligence />
         </TabsContent>
 
         <TabsContent value="additional" className="space-y-6">
