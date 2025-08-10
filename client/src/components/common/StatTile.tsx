@@ -27,8 +27,8 @@ export const StatTile: React.FC<StatTileProps> = ({
   return (
     <div
       className={`
-        bg-gradient-to-r ${gradient} p-4 rounded-lg transition-all duration-200
-        ${isClickable ? 'cursor-pointer hover:shadow-md hover:scale-105 transform' : ''}
+        card-premium p-6 group relative overflow-hidden transition-all duration-500
+        ${isClickable ? 'cursor-pointer hover:shadow-2xl hover:scale-[1.02] transform' : ''}
         ${className}
       `}
       onClick={onClick}
@@ -41,31 +41,65 @@ export const StatTile: React.FC<StatTileProps> = ({
         }
       }}
     >
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex-1">
-          <p className="text-sm font-medium mb-1 opacity-75">{title}</p>
-          <p className="text-2xl font-bold">{value}</p>
-          {subtitle && (
-            <p className="text-xs opacity-70 mt-1">{subtitle}</p>
-          )}
-        </div>
-        <div className="flex flex-col items-end space-y-2">
-          <div className="opacity-75">
-            {React.cloneElement(icon, { size: 24 })}
+      {/* Background gradient overlay */}
+      <div className={`absolute inset-0 bg-gradient-to-r ${gradient} opacity-30 group-hover:opacity-50 transition-opacity duration-300`} />
+      
+      {/* Premium glow effect */}
+      {isClickable && (
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      )}
+      
+      <div className="relative z-10">
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-gray-600 mb-2 uppercase tracking-wider">
+              {title}
+            </p>
+            <p className="text-3xl font-black text-gray-900 leading-none mb-2">
+              {value}
+            </p>
+            {subtitle && (
+              <p className="text-sm text-gray-600 font-medium flex items-center gap-2">
+                {subtitle}
+                <span className="inline-flex items-center justify-center w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+              </p>
+            )}
           </div>
-          {lastUpdated && (
-            <div className="text-xs opacity-60 text-right">
-              Updated<br />{lastUpdated}
+          
+          <div className="flex flex-col items-end space-y-3">
+            <div className="p-3 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg group-hover:shadow-xl transition-all duration-300">
+              {React.cloneElement(icon, { 
+                size: 28,
+                className: "transition-transform duration-300 group-hover:scale-110" 
+              })}
             </div>
-          )}
+            {lastUpdated && (
+              <div className="text-xs text-gray-500 text-right bg-white/60 px-2 py-1 rounded-md">
+                <span className="block font-medium">Live</span>
+                <span className="text-xs">{lastUpdated}</span>
+              </div>
+            )}
+          </div>
         </div>
+        
+        {/* Interactive indicator */}
+        {isClickable && (
+          <div className="flex items-center justify-between pt-4 border-t border-gray-200/50">
+            <div className="flex items-center space-x-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+              <p className="text-xs text-gray-600 font-medium">Interactive</p>
+            </div>
+            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <svg className="w-4 h-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </div>
+        )}
       </div>
       
-      {isClickable && (
-        <div className="mt-2 pt-2 border-t border-black border-opacity-10">
-          <p className="text-xs opacity-60">Click for details</p>
-        </div>
-      )}
+      {/* Premium shine effect */}
+      <div className="absolute -top-1 -left-1 -right-1 h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
     </div>
   );
 };

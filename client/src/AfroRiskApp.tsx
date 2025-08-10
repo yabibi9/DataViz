@@ -186,9 +186,30 @@ const AfroRiskApp = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string>('');
+  const [selectedMetric, setSelectedMetric] = useState('revenue');
+  const [timeRange, setTimeRange] = useState('1Y');
+  const [selectedCountries, setSelectedCountries] = useState<string[]>(['Nigeria', 'Kenya', 'Ghana']);
+  const [alertsEnabled, setAlertsEnabled] = useState(true);
 
   // Load analytics data
   const { data: analyticsData, isLoading: analyticsLoading } = useAnalyticsQuery();
+
+  // Mock functions for placeholder functionality
+  const createAlert = () => {
+    toast({
+      type: 'success',
+      title: 'Alert Created',
+      description: 'Price alert has been set successfully'
+    });
+  };
+
+  const exportAnalytics = () => {
+    toast({
+      type: 'success', 
+      title: 'Export Started',
+      description: 'Analytics data is being prepared for download'
+    });
+  };
   
   // Initialize WebSocket connection
   useEffect(() => {

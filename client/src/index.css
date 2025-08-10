@@ -3,6 +3,246 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  /* Premium Color Palette */
+  --primary: 220 100% 50%;
+  --primary-foreground: 0 0% 100%;
+  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 240 6% 10%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 240 6% 10%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 46%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 4%;
+  --border: 240 6% 90%;
+  --input: 240 6% 90%;
+  --ring: 240 10% 4%;
+  --radius: 0.5rem;
+  
+  /* Premium gradients */
+  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --gradient-accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --gradient-warm: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  --gradient-cool: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  --gradient-dark: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --shadow-premium: 0 32px 64px -12px rgba(16, 24, 40, 0.14);
+}
+
+.dark {
+  --primary: 220 100% 50%;
+  --primary-foreground: 220 14% 11%;
+  --secondary: 220 14% 11%;
+  --secondary-foreground: 220 100% 50%;
+  --accent: 220 14% 11%;
+  --accent-foreground: 220 100% 50%;
+  --destructive: 0 63% 31%;
+  --destructive-foreground: 220 14% 11%;
+  --muted: 220 14% 11%;
+  --muted-foreground: 220 8% 46%;
+  --card: 220 14% 11%;
+  --card-foreground: 220 100% 50%;
+  --popover: 220 14% 11%;
+  --popover-foreground: 220 100% 50%;
+  --border: 220 14% 11%;
+  --input: 220 14% 11%;
+  --ring: 220 100% 50%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: hsl(var(--card-foreground));
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+}
+
+/* Premium animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: calc(200px + 100%) 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); }
+  50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.8); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Premium component classes */
+.card-premium {
+  @apply bg-white/70 backdrop-blur-lg border border-white/20 rounded-2xl;
+  box-shadow: var(--shadow-premium);
+}
+
+.gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.btn-premium {
+  @apply px-6 py-3 rounded-xl font-semibold text-white transition-all duration-300;
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-premium:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2xl);
+}
+
+.glass-effect {
+  @apply bg-white/10 backdrop-blur-md border border-white/20;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.6s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.6s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.4s ease-out;
+}
+
+/* Enhanced scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gradient-primary);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gradient-secondary);
+}
+
+/* Premium form elements */
+.input-premium {
+  @apply w-full px-4 py-3 rounded-xl border border-gray-200/50 bg-white/70 backdrop-blur-sm;
+  @apply focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500;
+  @apply placeholder-gray-400 transition-all duration-300;
+}
+
+.select-premium {
+  @apply px-4 py-3 rounded-xl border border-gray-200/50 bg-white/70 backdrop-blur-sm;
+  @apply focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500;
+  @apply transition-all duration-300;
+}
+
+/* Premium status badges */
+.status-ready {
+  @apply bg-gradient-to-r from-green-500 to-emerald-500 text-white;
+  @apply shadow-lg shadow-green-500/25;
+}
+
+.status-diligence {
+  @apply bg-gradient-to-r from-yellow-500 to-orange-500 text-white;
+  @apply shadow-lg shadow-yellow-500/25;
+}
+
+.status-blended {
+  @apply bg-gradient-to-r from-blue-500 to-purple-500 text-white;
+  @apply shadow-lg shadow-blue-500/25;
+}
+
+/* Premium risk indicators */
+.risk-low {
+  @apply bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border-green-200;
+}
+
+.risk-medium {
+  @apply bg-gradient-to-r from-yellow-100 to-orange-100 text-orange-800 border-orange-200;
+}
+
+.risk-high {
+  @apply bg-gradient-to-r from-red-100 to-pink-100 text-red-800 border-red-200;
+}
+
+/* Typography improvements */
+h1, h2, h3, h4, h5, h6 {
+  @apply font-bold tracking-tight;
+}
+
+.text-display {
+  @apply text-4xl font-black tracking-tight;
+}
+
+.text-headline {
+  @apply text-2xl font-bold tracking-tight;
+}
+
+.text-body {
+  @apply text-base font-normal leading-relaxed;
+}
+
+.text-caption {
+  @apply text-sm font-medium text-gray-600;
+}
+
 :root {
   --background: hsl(0 0% 100%);
   --foreground: hsl(222.2 84% 4.9%);

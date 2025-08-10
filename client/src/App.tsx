@@ -6,7 +6,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import AfroRiskApp from './AfroRiskApp';
+import AfroRiskApp from './AfroRiskAppSimple';
 import ProjectsList from './pages/ProjectsList';
 import ProjectDetails from './pages/ProjectDetails';
 import { ToastProvider } from './hooks/useToast';;
