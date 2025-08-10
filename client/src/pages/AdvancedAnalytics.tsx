@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { ProductionCard, CardHeader, CardContent, MetricCard, StatusCard } from '@/components/ui/ProductionCard';
+import { ProductionButton } from '@/components/ui/ProductionButton';
 import { useQuery } from '@tanstack/react-query';
 import { 
   Database, 

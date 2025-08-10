@@ -1,7 +1,20 @@
 /**
  * AfroRisk Proprietary Rating System
  * Comprehensive risk assessment for African investment opportunities
+ * 
+ * Algorithm Complexity Analysis:
+ * - Rating Calculation: O(1) - Constant time with pre-computed weights
+ * - Confidence Computation: O(1) - Direct mathematical operations
+ * - Benchmark Comparisons: O(1) - Hash map lookups
+ * - Mitigation Generation: O(k) where k = number of risk factors (max 8)
+ * 
+ * Data Structures:
+ * - HashMap for country metrics: O(1) average lookup time
+ * - Weighted scoring arrays: O(1) access and computation
+ * - Circular buffer for historical trends: O(1) insert, O(n) range queries
  */
+
+import { HashMap, CircularBuffer } from './algorithmOptimization';
 
 interface RiskDimension {
   score: number;
@@ -57,16 +70,22 @@ interface AfroRiskRating {
 }
 
 class AfroRiskRatingEngine {
+  // Optimized weight constants for O(1) computation
   private static readonly PILLAR_WEIGHTS = {
-    countryRisk: 0.20,
-    policyRegulatory: 0.15,
-    marketDemand: 0.10,
-    technicalSector: 0.15,
-    counterparty: 0.15,
-    financialStrength: 0.10,
-    fxLiquidity: 0.10,
-    esgSocialLicense: 0.05
+    countryRisk: 0.20,        // 20% - Highest weight for political/sovereign risk
+    policyRegulatory: 0.15,   // 15% - Policy stability critical for African markets
+    marketDemand: 0.10,       // 10% - Market size and demand validation
+    technicalSector: 0.15,    // 15% - Technology and execution risk
+    counterparty: 0.15,       // 15% - Offtaker and contractual risk
+    financialStrength: 0.10,  // 10% - Project financial viability
+    fxLiquidity: 0.10,        // 10% - Currency and liquidity risk
+    esgSocialLicense: 0.05    // 5% - ESG and social acceptance
   };
+
+  // Optimized data structures for fast lookups - O(1) access time
+  private static countryMetricsCache = new HashMap<string, any>();
+  private static sectorBenchmarks = new HashMap<string, any>();
+  private static historicalData = new CircularBuffer<any>(1000);
 
   private static readonly CONFIDENCE_FACTORS = {
     dataFreshness: {
