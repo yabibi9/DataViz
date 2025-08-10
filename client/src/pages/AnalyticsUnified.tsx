@@ -21,6 +21,8 @@ import { ESGAnalytics } from "@/components/analytics/ESGAnalytics";
 import { AdvancedDrillDown } from "@/components/analytics/AdvancedDrillDown";
 import { MarketDataPlatform } from "@/components/analytics/MarketDataPlatform";
 import { DataIntelligence } from "@/components/analytics/DataIntelligence";
+import { InstitutionalDashboard } from "@/components/analytics/InstitutionalDashboard";
+import { AdvancedForecasting } from "@/components/analytics/AdvancedForecasting";
 import { 
   BarChart3, 
   TrendingUp, 
@@ -233,11 +235,13 @@ export function AnalyticsUnified() {
       {/* Analytics Tabs */}
       <PageSection>
         <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="overview">Analytics Overview</TabsTrigger>
-            <TabsTrigger value="drilldown">Advanced Drill-Down</TabsTrigger>
-            <TabsTrigger value="market">Market Data Platform</TabsTrigger>
-            <TabsTrigger value="intelligence">Data Intelligence</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-6">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="drilldown">Drill-Down</TabsTrigger>
+            <TabsTrigger value="market">Market Data</TabsTrigger>
+            <TabsTrigger value="intelligence">Intelligence</TabsTrigger>
+            <TabsTrigger value="institutional">Institutional</TabsTrigger>
+            <TabsTrigger value="forecasting">Forecasting</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
@@ -491,6 +495,14 @@ export function AnalyticsUnified() {
 
         <TabsContent value="intelligence" className="space-y-6">
           <DataIntelligence />
+        </TabsContent>
+
+        <TabsContent value="institutional" className="space-y-6">
+          <InstitutionalDashboard />
+        </TabsContent>
+
+        <TabsContent value="forecasting" className="space-y-6">
+          <AdvancedForecasting />
         </TabsContent>
 
         <TabsContent value="additional" className="space-y-6">

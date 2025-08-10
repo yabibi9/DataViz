@@ -1524,6 +1524,174 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(dataIntelligence);
   });
 
+  // Institutional Dashboard Comprehensive
+  app.get("/api/institutional/comprehensive", async (req, res) => {
+    const institutionalData = {
+      metrics: [
+        {
+          category: "Operational Performance",
+          metrics: [
+            {
+              name: "Assets Under Management",
+              value: "4.2B",
+              change: 8.7,
+              benchmark: 3.8,
+              status: 'healthy',
+              trend: 'up',
+              details: "USD Billions"
+            },
+            {
+              name: "Portfolio Utilization",
+              value: "87%",
+              change: 2.3,
+              benchmark: 85,
+              status: 'healthy',
+              trend: 'up',
+              details: "Active allocation rate"
+            }
+          ]
+        },
+        {
+          category: "Risk Management",
+          metrics: [
+            {
+              name: "Value at Risk (95%)",
+              value: "67.3M",
+              change: -12.4,
+              benchmark: 75,
+              status: 'healthy',
+              trend: 'down',
+              details: "USD Millions"
+            },
+            {
+              name: "Stress Test Score",
+              value: "8.4",
+              change: 0.8,
+              benchmark: 8.0,
+              status: 'healthy',
+              trend: 'up',
+              details: "Out of 10"
+            }
+          ]
+        }
+      ],
+      compliance: [
+        {
+          framework: "Basel III Capital Requirements",
+          status: 'compliant',
+          score: 96,
+          lastAudit: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString(),
+          nextReview: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString(),
+          requirements: [
+            { requirement: "Capital Adequacy Ratio", status: 'met', details: "Current: 14.2% (Required: 10.5%)" },
+            { requirement: "Liquidity Coverage Ratio", status: 'met', details: "Current: 125% (Required: 100%)" }
+          ]
+        }
+      ],
+      riskAlerts: [
+        {
+          id: "risk-1",
+          severity: 'high',
+          category: 'market',
+          title: "Currency Exposure Concentration",
+          description: "Nigerian Naira exposure exceeds 30% portfolio limit",
+          impact: "Potential 15-20% portfolio volatility increase",
+          probability: 75,
+          recommendations: [
+            "Implement currency hedging strategy",
+            "Diversify across additional African currencies"
+          ],
+          timestamp: new Date().toISOString(),
+          status: 'active'
+        }
+      ],
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(institutionalData);
+  });
+
+  // Advanced Forecasting Comprehensive
+  app.get("/api/forecasting/comprehensive", async (req, res) => {
+    const { timeHorizon = '3m' } = req.query;
+    
+    const forecastingData = {
+      models: [
+        {
+          id: "model-1",
+          name: "African Economic Growth Predictor",
+          type: 'economic',
+          algorithm: "LSTM Neural Network",
+          accuracy: 87.3,
+          confidence: 91.2,
+          lastTrained: new Date(Date.now() - 86400000).toISOString(),
+          status: 'active',
+          forecasts: [
+            {
+              metric: "GDP Growth Rate",
+              current: 4.2,
+              forecast_1m: 4.3,
+              forecast_3m: 4.8,
+              forecast_6m: 5.1,
+              forecast_1y: 5.4,
+              confidence_interval: [4.1, 6.2]
+            }
+          ]
+        }
+      ],
+      scenarios: [
+        {
+          scenario: "Global Economic Slowdown",
+          probability: 35,
+          impact: {
+            gdp_growth: -2.1,
+            inflation: 1.8,
+            market_performance: -15.3,
+            currency_stability: -8.7,
+            investment_flow: -22.4
+          },
+          triggers: [
+            "US Interest Rate Increases",
+            "China Manufacturing Decline",
+            "European Energy Crisis"
+          ],
+          indicators: [
+            { name: "Global PMI", current_value: 48.2, threshold: 50.0, probability: 72 }
+          ]
+        }
+      ],
+      insights: [
+        {
+          id: "insight-1",
+          title: "Renewable Energy Investment Surge Predicted",
+          description: "AI models indicate a 400% increase in renewable energy investments across East Africa by Q3 2025",
+          category: 'opportunity',
+          timeframe: "6-9 months",
+          confidence: 91,
+          impact_score: 8.7,
+          supporting_data: [
+            "Government Policy Changes",
+            "International Funding Commitments"
+          ],
+          recommendations: [
+            "Increase renewable energy sector allocation to 25-30%",
+            "Establish partnerships with local solar manufacturers"
+          ],
+          created_at: new Date().toISOString()
+        }
+      ],
+      modelPerformance: {
+        averageAccuracy: 84.3,
+        totalPredictions: 1247,
+        successfulPredictions: 1051,
+        lastValidation: new Date().toISOString()
+      },
+      lastUpdated: new Date().toISOString()
+    };
+    
+    res.json(forecastingData);
+  });
+
   // Enhanced Portfolio Management Routes
   app.patch("/api/portfolio/:id", async (req, res) => {
     try {
