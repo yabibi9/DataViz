@@ -205,11 +205,19 @@ function AdvancedVisualizationPanel({
               <Calendar className="h-4 w-4 mr-2" />
               {timeRange}
             </Button>
-            <Button variant="outline" size="sm">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => console.log("Filter clicked")}
+            >
               <Filter className="h-4 w-4 mr-2" />
               Filters
             </Button>
-            <Button variant="outline" size="sm">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => console.log("Export clicked")}
+            >
               <Download className="h-4 w-4 mr-2" />
               Export
             </Button>
@@ -276,15 +284,27 @@ function AdvancedVisualizationPanel({
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-2">
-                        <Button className="w-full justify-start" variant="outline">
+                        <Button 
+                          className="w-full justify-start" 
+                          variant="outline"
+                          onClick={() => console.log("Set Alert Thresholds clicked")}
+                        >
                           <Target className="h-4 w-4 mr-2" />
                           Set Alert Thresholds
                         </Button>
-                        <Button className="w-full justify-start" variant="outline">
+                        <Button 
+                          className="w-full justify-start" 
+                          variant="outline"
+                          onClick={() => console.log("Compare to Benchmark clicked")}
+                        >
                           <ArrowUpRight className="h-4 w-4 mr-2" />
                           Compare to Benchmark
                         </Button>
-                        <Button className="w-full justify-start" variant="outline">
+                        <Button 
+                          className="w-full justify-start" 
+                          variant="outline"
+                          onClick={() => console.log("Export Analysis clicked")}
+                        >
                           <Download className="h-4 w-4 mr-2" />
                           Export Analysis
                         </Button>

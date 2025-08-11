@@ -711,7 +711,10 @@ export function InstitutionalDashboard() {
                       <div className="flex items-center space-x-2">
                         <Badge variant="outline">{report.status}</Badge>
                         <Button size="sm" variant="outline">
-                          <Download className="h-3 w-3" />
+                          <Download 
+                            className="h-3 w-3" 
+                            onClick={() => console.log("Download report clicked")}
+                          />
                         </Button>
                       </div>
                     </div>

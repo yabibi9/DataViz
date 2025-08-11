@@ -214,7 +214,11 @@ function InsightCard({ insight }: { insight: DataInsight }) {
               <Eye className="h-3 w-3 mr-1" />
               {isRunningCheck ? "Processing..." : "View Details"}
             </Button>
-            <Button size="sm" variant="outline">
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={() => console.log("Download clicked")}
+            >
               <Download className="h-3 w-3" />
             </Button>
           </div>
@@ -389,7 +393,11 @@ export function DataIntelligence() {
             <Brain className="h-3 w-3 mr-1" />
             AI-Enhanced
           </Badge>
-          <Button variant="outline" size="sm">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => console.log("Configure Alerts clicked")}
+          >
             <Filter className="h-4 w-4 mr-2" />
             Configure Alerts
           </Button>

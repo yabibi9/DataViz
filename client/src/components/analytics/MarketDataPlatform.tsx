@@ -216,11 +216,21 @@ function RealTimeAlertsPanel({ alerts }: { alerts: RealTimeAlert[] }) {
                 </div>
                 
                 <div className="flex items-center space-x-1">
-                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-6 w-6 p-0"
+                    onClick={() => console.log("View alert clicked")}
+                  >
                     <Eye className="h-3 w-3" />
                   </Button>
                   {!alert.acknowledged && (
-                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-6 w-6 p-0"
+                      onClick={() => handleAlertToggle(alert.id, true)}
+                    >
                       <CheckCircle className="h-3 w-3" />
                     </Button>
                   )}

@@ -298,11 +298,19 @@ export function SystemHealthDashboard() {
 
       {/* Quick Actions */}
       <div className="flex items-center justify-end space-x-2">
-        <Button variant="outline" size="sm">
+        <Button 
+          variant="outline" 
+          size="sm"
+          onClick={() => console.log("Export Report clicked")}
+        >
           <Download className="h-4 w-4 mr-2" />
           Export Report
         </Button>
-        <Button variant="outline" size="sm">
+        <Button 
+          variant="outline" 
+          size="sm"
+          onClick={() => console.log("Schedule Check clicked")}
+        >
           <Clock className="h-4 w-4 mr-2" />
           Schedule Check
         </Button>

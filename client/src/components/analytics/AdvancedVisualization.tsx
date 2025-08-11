@@ -33,13 +33,28 @@ function ChartContainer({ title, subtitle, children, actions, fullscreen }: Char
           </div>
           <div className="flex items-center space-x-2">
             {actions}
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 w-8 p-0"
+              onClick={() => console.log("Download chart clicked")}
+            >
               <Download className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 w-8 p-0"
+              onClick={() => console.log("Maximize clicked")}
+            >
               <Maximize2 className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 w-8 p-0"
+              onClick={() => console.log("More options clicked")}
+            >
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </div>
@@ -261,11 +276,19 @@ export function AdvancedVisualization() {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">Advanced Analytics Dashboard</h3>
         <div className="flex items-center space-x-2">
-          <Button variant="outline" size="sm">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => console.log("Filters clicked")}
+          >
             <Filter className="h-4 w-4 mr-2" />
             Filters
           </Button>
-          <Button variant="outline" size="sm">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => console.log("Export clicked")}
+          >
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
